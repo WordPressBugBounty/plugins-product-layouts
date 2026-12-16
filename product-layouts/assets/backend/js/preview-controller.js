@@ -16,10 +16,12 @@
         currentDevice: 'desktop',
         isIframeReady: false,
         resizeObserver: null,
+        // One entry per device, selector and property, so a control that changes ten
+        // times keeps one rule in the preview (not ten), and an emptied control removes its rule.
         styleCache: {
-            desktop: '',
-            tablet: '',
-            mobile: ''
+            desktop: {},
+            tablet: {},
+            mobile: {}
         },
         pendingStyles: [],
 
@@ -28,7 +30,7 @@
          */
         init: function() {
             this.iframe = document.getElementById('wpte-preview-iframe');
-            
+
             if (!this.iframe) {
                 console.warn('Preview iframe not found');
                 return;
@@ -43,7 +45,7 @@
          */
         waitForIframeLoad: function() {
             const self = this;
-            
+
             $(this.iframe).on('load', function() {
                 try {
                     self.iframeWindow = self.iframe.contentWindow;
@@ -66,16 +68,16 @@
 
                     // Setup resize observer
                     self.setupResizeObserver();
-                    
+
                     // Initial resize
                     self.resizeIframe();
                     if (self.currentDevice === 'mobile' || self.currentDevice === 'tablet') {
                         self.updateMobileTabletViewportHeight();
                     }
-                    
+
                     // Hide the preloader once the iframe and its contents have completely loaded
                     $('.wpte-product-layouts-editor-preloader').addClass('loaded');
-                    
+
                 } catch (error) {
                     console.error('Error accessing iframe:', error);
                 }
@@ -101,10 +103,10 @@
             }
 
             this.currentDevice = device;
-            
+
             // Update wrapper data attribute
             const $wrapper = $('#wpte-preview-wrapper');
-           
+
             if ($wrapper.length) {
                 $wrapper.attr('data-device', device);
                } else {
@@ -186,7 +188,7 @@
             }
 
             const self = this;
-            
+
             try {
                 // Create new ResizeObserver
                 this.resizeObserver = new ResizeObserver(entries => {
@@ -250,10 +252,27 @@
         },
 
         /**
+         * The device key a control's "responsive" attribute stands for.
+         * The editor's controls say "laptop", "tab" and "mobile"; the preview and the
+         * saved stylesheet use desktop, tablet (669px to 993px) and mobile (up to 668px).
+         * @param {string} responsive - laptop, tab, tablet, mobile or desktop
+         * @returns {string}
+         */
+        deviceFor: function(responsive) {
+            if (responsive === 'tab' || responsive === 'tablet') {
+                return 'tablet';
+            }
+            if (responsive === 'mobile') {
+                return 'mobile';
+            }
+            return 'desktop';
+        },
+
+        /**
          * Inject styles into iframe
-         * @param {string} css - CSS property value
+         * @param {string} css - one or more "property: value;" declarations; an empty value removes that property
          * @param {string} selector - CSS selector
-         * @param {string} responsive - desktop, tablet, or mobile
+         * @param {string} responsive - laptop, tab, mobile (or desktop, tablet)
          */
         injectStyles: function(css, selector, responsive) {
 
@@ -263,27 +282,37 @@
                 return;
             }
 
-            // Normalize device to supported types
-            let device = responsive;
-            if (device !== 'tablet' && device !== 'mobile') {
-                device = 'desktop';
+            const device = this.deviceFor(responsive);
+            const rules = this.styleCache[device];
+            selector = String(selector || '').trim();
+            if (!selector) {
+                return;
+            }
+            if (!rules[selector]) {
+                rules[selector] = {};
             }
 
-            let styleString = '';
+            // Split on ";" outside parentheses, so "url(data:...)" and gradients stay whole.
+            String(css || '').split(/;(?![^(]*\))/).forEach(function(declaration) {
+                const at = declaration.indexOf(':');
+                if (at < 1) {
+                    return;
+                }
+                const property = declaration.slice(0, at).trim();
+                const value = declaration.slice(at + 1).trim();
+                if (!property) {
+                    return;
+                }
+                if (value === '') {
+                    delete rules[selector][property];
+                } else {
+                    rules[selector][property] = value;
+                }
+            });
 
-            // Build CSS string based on device
-            if (device === 'tablet') {
-                styleString = '@media only screen and (min-width: 669px) and (max-width: 993px) { ' + 
-                             selector + ' { ' + css + ' } }';
-            } else if (device === 'mobile') {
-                styleString = '@media only screen and (max-width: 668px) { ' + 
-                             selector + ' { ' + css + ' } }';
-            } else {
-                styleString = selector + ' { ' + css + ' }';
+            if (Object.keys(rules[selector]).length === 0) {
+                delete rules[selector];
             }
-
-            // Append to device cache
-            this.styleCache[device] += styleString + '\n';
 
             // Update iframe styles
             this.updateIframeStyles();
@@ -304,6 +333,25 @@
         },
 
         /**
+         * The cached rules of one device as CSS text.
+         * @param {string} device - desktop, tablet or mobile
+         * @returns {string}
+         */
+        cssFor: function(device) {
+            const rules = this.styleCache[device];
+            let out = '';
+            Object.keys(rules).forEach(function(selector) {
+                const declarations = Object.keys(rules[selector]).map(function(property) {
+                    return property + ': ' + rules[selector][property] + ';';
+                });
+                if (declarations.length) {
+                    out += selector + ' { ' + declarations.join(' ') + ' }\n';
+                }
+            });
+            return out;
+        },
+
+        /**
          * Update iframe styles by injecting cached CSS
          */
         updateIframeStyles: function() {
@@ -313,17 +361,23 @@
 
             try {
                 let styleTag = this.iframeDoc.getElementById('pl-dynamic-styles');
-                
+
                 if (!styleTag) {
                     styleTag = this.iframeDoc.createElement('style');
                     styleTag.id = 'pl-dynamic-styles';
                     this.iframeDoc.head.appendChild(styleTag);
                 }
 
-                // Combine all device styles
-                const allStyles = this.styleCache.desktop + 
-                                 this.styleCache.tablet + 
-                                 this.styleCache.mobile;
+                // Same breakpoints as the saved stylesheet (AdminRender::template_css_render()).
+                let allStyles = this.cssFor('desktop');
+                const tablet = this.cssFor('tablet');
+                const mobile = this.cssFor('mobile');
+                if (tablet) {
+                    allStyles += '@media only screen and (min-width: 669px) and (max-width: 993px) {\n' + tablet + '}\n';
+                }
+                if (mobile) {
+                    allStyles += '@media only screen and (max-width: 668px) {\n' + mobile + '}\n';
+                }
 
                 styleTag.textContent = allStyles;
 
@@ -345,15 +399,17 @@
 
             try {
                 const $elements = $(this.iframeDoc).find(selector);
-                
+
                 if ($elements.length) {
                     // Remove classes
                     if (removeClasses && removeClasses.length) {
                         removeClasses.forEach(function(cls) {
-                            $elements.removeClass(cls);
+                            if (cls) {
+                                $elements.removeClass(cls);
+                            }
                         });
                     }
-                    
+
                     // Add class
                     if (addClass) {
                         $elements.addClass(addClass);
@@ -379,10 +435,10 @@
                 // Find the product container in the iframe
                 // Using a broad selector to catch the wrapper
                 const $container = $(this.iframeDoc).find('.wpte-product-load');
-                
+
                 if ($container.length) {
                     $container.html(html);
-                   
+
                     // Re-initialize cart icons after content update
                     this.initializeCartIcons();
 
@@ -404,6 +460,17 @@
         },
 
         /**
+         * Show or hide the loading state on the preview's product area.
+         * @param {boolean} on
+         */
+        setLoading: function(on) {
+            if (!this.isIframeReady || !this.iframeDoc) {
+                return;
+            }
+            $(this.iframeDoc).find('.wpte-product-load').toggleClass('wpte-loading', !!on);
+        },
+
+        /**
          * Update element HTML in iframe
          * @param {string} selector - CSS selector
          * @param {string} html - HTML content
@@ -415,7 +482,7 @@
 
             try {
                 const $elements = $(this.iframeDoc).find(selector);
-                
+
                 if ($elements.length) {
                     $elements.html(html);
                 } else {
@@ -423,6 +490,38 @@
                 }
             } catch (error) {
                 console.error('Error updating HTML:', error);
+            }
+        },
+
+        /**
+         * Set the text of elements in the iframe (as text, never parsed as HTML).
+         * @param {string} selector - CSS selector
+         * @param {string} text
+         */
+        updateText: function(selector, text) {
+            if (!this.isIframeReady || !this.iframeDoc) {
+                return;
+            }
+            try {
+                $(this.iframeDoc).find(selector).text(String(text == null ? '' : text));
+            } catch (error) {
+                console.error('Error updating text:', error);
+            }
+        },
+
+        /**
+         * Set the class of the icon element inside elements in the iframe.
+         * @param {string} selector - CSS selector of the <i> elements
+         * @param {string} iconClass
+         */
+        updateIcon: function(selector, iconClass) {
+            if (!this.isIframeReady || !this.iframeDoc) {
+                return;
+            }
+            try {
+                $(this.iframeDoc).find(selector).attr('class', String(iconClass || ''));
+            } catch (error) {
+                console.error('Error updating icon:', error);
             }
         },
 
@@ -439,7 +538,7 @@
 
             try {
                 const $elements = $(this.iframeDoc).find(selector);
-                
+
                 if ($elements.length) {
                     $elements.attr(attr, value);
                 } else {
@@ -447,6 +546,29 @@
                 }
             } catch (error) {
                 console.error('Error updating attribute:', error);
+            }
+        },
+
+        /**
+         * Add a Google Fonts stylesheet to the iframe so a chosen font renders in the preview.
+         * @param {string} family - font family, "+" for spaces as the font picker gives it
+         */
+        loadFont: function(family) {
+            if (!this.isIframeReady || !this.iframeDoc || !family) {
+                return;
+            }
+            try {
+                const id = 'wpte-preview-font-' + String(family).replace(/[^A-Za-z0-9]/g, '-');
+                if (this.iframeDoc.getElementById(id)) {
+                    return;
+                }
+                const link = this.iframeDoc.createElement('link');
+                link.id = id;
+                link.rel = 'stylesheet';
+                link.href = 'https://fonts.googleapis.com/css?family=' + encodeURIComponent(String(family).replace(/\+/g, ' ')).replace(/%20/g, '+');
+                this.iframeDoc.head.appendChild(link);
+            } catch (error) {
+                console.error('Error loading font:', error);
             }
         },
 
@@ -460,20 +582,28 @@
 
             try {
                 const $doc = $(this.iframeDoc);
-                
+                // Icon class names and button texts come from attributes: added as a class
+                // name and as text, never parsed as HTML.
+                const icon = function(cls) {
+                    return $('<i>').attr('class', String(cls || ''));
+                };
+                const text = function(cls, value) {
+                    return $('<span>').attr('class', cls).text(String(value || ''));
+                };
+
                 if ($doc.find(".wpte-product-add-cart-icon").hasClass('wpte-cart-icon')) {
                     const $iconContainer = $doc.find(".wpte-product-add-cart-icon");
                     const cart_icon = $iconContainer.attr('add_cart');
                     const groupde_icon = $iconContainer.attr('groupde_icon');
                     const external_icon = $iconContainer.attr('external_icon');
                     const variable_icon = $iconContainer.attr('variable_icon');
-                    
-                    $doc.find(".wpte-product-add-cart-icon .ajax_add_to_cart").html(`<i class='${cart_icon}'></i>`);
-                    $doc.find(".wpte-product-add-cart-icon .product_type_simple").html(`<i class='${cart_icon}'></i>`);
-                    $doc.find(".wpte-product-add-cart-icon .product_type_grouped").html(`<i class='${groupde_icon}'></i>`);
-                    $doc.find(".wpte-product-add-cart-icon .product_type_external").html(`<i class='${external_icon}'></i>`);
-                    $doc.find(".wpte-product-add-cart-icon .product_type_variable").html(`<i class='${variable_icon}'></i>`);
-                
+
+                    $doc.find(".wpte-product-add-cart-icon .ajax_add_to_cart").empty().append(icon(cart_icon));
+                    $doc.find(".wpte-product-add-cart-icon .product_type_simple").empty().append(icon(cart_icon));
+                    $doc.find(".wpte-product-add-cart-icon .product_type_grouped").empty().append(icon(groupde_icon));
+                    $doc.find(".wpte-product-add-cart-icon .product_type_external").empty().append(icon(external_icon));
+                    $doc.find(".wpte-product-add-cart-icon .product_type_variable").empty().append(icon(variable_icon));
+
                 } else if ($doc.find('.wpte-product-add-cart-text').hasClass('wpte-cart-text')) {
                     const $textContainer = $doc.find('.wpte-product-add-cart-text');
                     const cart_text = $textContainer.attr('add_cart_text');
@@ -481,12 +611,12 @@
                     const external_text = $textContainer.attr('external_text');
                     const variable_text = $textContainer.attr('variable_text');
 
-                    $doc.find(".wpte-product-add-cart-text .ajax_add_to_cart").html(`${cart_text}`);
-                    $doc.find(".wpte-product-add-cart-text .product_type_simple").html(`${cart_text}`);
-                    $doc.find(".wpte-product-add-cart-text .product_type_grouped").html(`${groupde_text}`);
-                    $doc.find(".wpte-product-add-cart-text .product_type_external").html(`${external_text}`);
-                    $doc.find(".wpte-product-add-cart-text .product_type_variable").html(`${variable_text}`);
-                
+                    $doc.find(".wpte-product-add-cart-text .ajax_add_to_cart").text(String(cart_text || ''));
+                    $doc.find(".wpte-product-add-cart-text .product_type_simple").text(String(cart_text || ''));
+                    $doc.find(".wpte-product-add-cart-text .product_type_grouped").text(String(groupde_text || ''));
+                    $doc.find(".wpte-product-add-cart-text .product_type_external").text(String(external_text || ''));
+                    $doc.find(".wpte-product-add-cart-text .product_type_variable").text(String(variable_text || ''));
+
                 } else {
                     const $bothContainer = $doc.find(".wpte-product-add-cart-icon-text");
                     const cart_icon = $bothContainer.attr('add_cart');
@@ -498,11 +628,11 @@
                     const external_text = $bothContainer.attr('external_text');
                     const variable_text = $bothContainer.attr('variable_text');
 
-                    $doc.find(".wpte-product-add-cart-icon-text .ajax_add_to_cart").html(`<i class='${cart_icon}'></i><span class='wpte-cart-text'>${cart_text}</span>`);
-                    $doc.find(".wpte-product-add-cart-icon-text .product_type_simple").html(`<i class='${cart_icon}'></i><span class='wpte-cart-text'>${cart_text}</span>`);
-                    $doc.find(".wpte-product-add-cart-icon-text .product_type_grouped").html(`<i class='${groupde_icon}'></i><span class='wpte-groupde-text'>${groupde_text}</span>`);
-                    $doc.find(".wpte-product-add-cart-icon-text .product_type_external").html(`<i class='${external_icon}'></i><span class='wpte-external-text'>${external_text}</span>`);
-                    $doc.find(".wpte-product-add-cart-icon-text .product_type_variable").html(`<i class='${variable_icon}'></i><span class='wpte-variable-text'>${variable_text}</span>`);
+                    $doc.find(".wpte-product-add-cart-icon-text .ajax_add_to_cart").empty().append(icon(cart_icon), text('wpte-cart-text', cart_text));
+                    $doc.find(".wpte-product-add-cart-icon-text .product_type_simple").empty().append(icon(cart_icon), text('wpte-cart-text', cart_text));
+                    $doc.find(".wpte-product-add-cart-icon-text .product_type_grouped").empty().append(icon(groupde_icon), text('wpte-groupde-text', groupde_text));
+                    $doc.find(".wpte-product-add-cart-icon-text .product_type_external").empty().append(icon(external_icon), text('wpte-external-text', external_text));
+                    $doc.find(".wpte-product-add-cart-icon-text .product_type_variable").empty().append(icon(variable_icon), text('wpte-variable-text', variable_text));
                 }
 
             } catch (error) {
@@ -521,7 +651,7 @@
 
             try {
                 const $doc = $(this.iframeDoc);
-                
+
                 $doc.find('.wpte-product-tooltip').each(function() {
                     $(this).parent().addClass('wpte-product-tooltip-area');
                 });
@@ -559,7 +689,7 @@
             // Attach Click Handler for Compare Button
             $doc.on('click', '.wpte-product-layouts-compare a', function(e) {
                 e.preventDefault();
-                
+
                 const $btn = $(this);
                 const product_id = $btn.attr('product_id');
 
@@ -575,11 +705,12 @@
                     },
                     success: function (response) {
                         $btn.removeClass('loading');
-                        
+
                         if ( response.data.data ) {
-                            const icon = (typeof($btn.attr('compare_added_icon')) != "undefined" && $btn.attr('compare_added_icon') !== null) ? `<i class="${$btn.attr('compare_added_icon')}"></i>` : '';
-                            const ctext = (typeof($btn.attr('compare_added_text')) != "undefined" && $btn.attr('compare_added_text') !== null) ? $btn.attr('compare_added_text') : '';
-                            
+                            // The icon class and the text come from attributes: a class name and text, never HTML.
+                            const iconClass = $btn.attr('compare_added_icon') || '';
+                            const ctext = $btn.attr('compare_added_text') || '';
+
                             // Make sure popup container exists
                             if ($doc.find('.wpte-popup-display').length === 0) {
                                 $doc.find('body').append('<div class="wpte-popup-display"></div>');
@@ -588,8 +719,12 @@
                             const $popup = $doc.find('.wpte-popup-display');
                             $popup.addClass('wpte-popup-display-block').html(''); // Clear previous
                             $popup.append(response.data.data);
-                            
-                            $btn.html( icon + ctext );
+
+                            $btn.empty();
+                            if (iconClass) {
+                                $btn.append($('<i>').attr('class', iconClass));
+                            }
+                            $btn.append(self.iframeDoc.createTextNode(ctext));
                         } else {
                             console.error('Compare Error:', response);
                         }
@@ -657,9 +792,9 @@
          */
         clearStyles: function() {
             this.styleCache = {
-                desktop: '',
-                tablet: '',
-                mobile: ''
+                desktop: {},
+                tablet: {},
+                mobile: {}
             };
             this.updateIframeStyles();
         },

@@ -33,7 +33,7 @@ class Layout2 extends Layout {
 		$this->start_controls_section(
 			'wpte_product_layout_settings',
 			[
-				'label'   => 'Layouts',
+				'label'   => __( 'Layouts', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -44,7 +44,7 @@ class Layout2 extends Layout {
 			'wpte_product_layout_effect_heading',
 			$this->style,
 			[
-				'label'     => 'Effects',
+				'label'     => __( 'Effects', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -60,20 +60,20 @@ class Layout2 extends Layout {
 				// 'multiple' => true,
 				'default' => 'horizontal',
 				'options' => [
-					'rotate-left'       => 'Block Rotate Left',
-					'rotate-right'      => 'Block Rotate Right',
-					'rotate-in-left'    => 'Block Rotate In Left',
-					'rotate-in-right'   => 'Block Rotate In Right',
-					'in'                => 'Block In',
-					'out'               => 'Block Out',
-					'float-up'          => 'Block Float Up',
-					'float-down'        => 'Block Float Down',
-					'float-left'        => 'Block Float Left',
-					'float-right'       => 'Block Float Right',
-					'zoom-top-left'     => 'Block Zoom Top Left',
-					'zoom-top-right'    => 'Block Zoom Top Right',
-					'zoom-bottom-left'  => 'Block Zoom Bottom Left',
-					'zoom-bottom-right' => 'Block Zoom Bottom Right',
+					'rotate-left'       => __( 'Block Rotate Left', 'product-layouts' ),
+					'rotate-right'      => __( 'Block Rotate Right', 'product-layouts' ),
+					'rotate-in-left'    => __( 'Block Rotate In Left', 'product-layouts' ),
+					'rotate-in-right'   => __( 'Block Rotate In Right', 'product-layouts' ),
+					'in'                => __( 'Block In', 'product-layouts' ),
+					'out'               => __( 'Block Out', 'product-layouts' ),
+					'float-up'          => __( 'Block Float Up', 'product-layouts' ),
+					'float-down'        => __( 'Block Float Down', 'product-layouts' ),
+					'float-left'        => __( 'Block Float Left', 'product-layouts' ),
+					'float-right'       => __( 'Block Float Right', 'product-layouts' ),
+					'zoom-top-left'     => __( 'Block Zoom Top Left', 'product-layouts' ),
+					'zoom-top-right'    => __( 'Block Zoom Top Right', 'product-layouts' ),
+					'zoom-bottom-left'  => __( 'Block Zoom Bottom Left', 'product-layouts' ),
+					'zoom-bottom-right' => __( 'Block Zoom Bottom Right', 'product-layouts' ),
 				],
 			]
 		);

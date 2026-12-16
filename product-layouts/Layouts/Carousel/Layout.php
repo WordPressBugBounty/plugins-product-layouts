@@ -49,7 +49,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_product_layout_settings',
 			[
-				'label'   => 'Layouts',
+				'label'   => __( 'Layouts', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -82,7 +82,7 @@ class Layout extends AdminRender {
 						'step' => 1,
 					],
 				],
-				'description' => 'Number of slides visible in the view.',
+				'description' => __( 'Number of slides visible in the view.', 'product-layouts' ),
 			]
 		);
 
@@ -103,7 +103,7 @@ class Layout extends AdminRender {
 						'step' => 1,
 					],
 				],
-				'description' => 'Space between slides in pixels.',
+				'description' => __( 'Space between slides in pixels.', 'product-layouts' ),
 			]
 		);
 
@@ -124,7 +124,7 @@ class Layout extends AdminRender {
 						'step' => 1,
 					],
 				],
-				'description' => 'Number of slides to scroll per swipe.',
+				'description' => __( 'Number of slides to scroll per swipe.', 'product-layouts' ),
 			]
 		);
 
@@ -139,7 +139,7 @@ class Layout extends AdminRender {
 				'yes'          => esc_html__( 'Yes', 'product-layouts' ),
 				'no'           => esc_html__( 'No', 'product-layouts' ),
 				'return_value' => 'yes',
-				'description'  => 'Do you want slider autoplay?.',
+				'description'  => __( 'Do you want slider autoplay?.', 'product-layouts' ),
 			]
 		);
 		$this->add_control(
@@ -154,7 +154,7 @@ class Layout extends AdminRender {
 				'condition'   => [
 					'carousel_autoplay' => 'yes',
 				],
-				'description' => 'Set Autoplay Speed, Set with millisecond.',
+				'description' => __( 'Set Autoplay Speed, Set with millisecond.', 'product-layouts' ),
 			]
 		);
 		$this->add_control(
@@ -166,7 +166,7 @@ class Layout extends AdminRender {
 				'default'     => 500,
 				'min'         => 0,
 				'max'         => 10000,
-				'description' => 'Set Animation Speed, Set with millisecond.',
+				'description' => __( 'Set Animation Speed, Set with millisecond.', 'product-layouts' ),
 			]
 		);
 		$this->add_control(
@@ -180,7 +180,7 @@ class Layout extends AdminRender {
 				'yes'          => esc_html__( 'Yes', 'product-layouts' ),
 				'no'           => esc_html__( 'No', 'product-layouts' ),
 				'return_value' => 'yes',
-				'description'  => 'Do you want Pause on Hover.',
+				'description'  => __( 'Do you want Pause on Hover.', 'product-layouts' ),
 			]
 		);
 		$this->add_control(
@@ -194,7 +194,7 @@ class Layout extends AdminRender {
 				'yes'          => esc_html__( 'Yes', 'product-layouts' ),
 				'no'           => esc_html__( 'No', 'product-layouts' ),
 				'return_value' => 'yes',
-				'description'  => 'Do you want Infinite Loop.',
+				'description'  => __( 'Do you want Infinite Loop.', 'product-layouts' ),
 			]
 		);
 		$this->add_control(
@@ -208,7 +208,7 @@ class Layout extends AdminRender {
 				'yes'          => esc_html__( 'Yes', 'product-layouts' ),
 				'no'           => esc_html__( 'No', 'product-layouts' ),
 				'return_value' => 'yes',
-				'description'  => 'Do you want auto height.',
+				'description'  => __( 'Do you want auto height.', 'product-layouts' ),
 			]
 		);
 		$this->add_control(
@@ -222,7 +222,7 @@ class Layout extends AdminRender {
 				'yes'          => esc_html__( 'Yes', 'product-layouts' ),
 				'no'           => esc_html__( 'No', 'product-layouts' ),
 				'return_value' => 'yes',
-				'description'  => 'Do you want center mode Options?',
+				'description'  => __( 'Do you want center mode Options?', 'product-layouts' ),
 			]
 		);
 		$this->add_control(
@@ -236,7 +236,7 @@ class Layout extends AdminRender {
 				'yes'          => esc_html__( 'Yes', 'product-layouts' ),
 				'no'           => esc_html__( 'No', 'product-layouts' ),
 				'return_value' => 'yes',
-				'description'  => 'Do you want Arrows for navigation.',
+				'description'  => __( 'Do you want Arrows for navigation.', 'product-layouts' ),
 			]
 		);
 		$this->add_control(
@@ -250,7 +250,7 @@ class Layout extends AdminRender {
 				'yes'          => esc_html__( 'Yes', 'product-layouts' ),
 				'no'           => esc_html__( 'No', 'product-layouts' ),
 				'return_value' => 'yes',
-				'description'  => 'Do you want Dots for pagination.',
+				'description'  => __( 'Do you want Dots for pagination.', 'product-layouts' ),
 			]
 		);
 
@@ -265,7 +265,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_product_layout_arrows',
 			[
-				'label'     => 'Carousel Arrows',
+				'label'     => __( 'Carousel Arrows', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [
 					'carousel_show_arrows' => 'yes',
@@ -303,7 +303,7 @@ class Layout extends AdminRender {
 				'selector'    => [
 					'{{WRAPPER}} .wpte_carousel_arrows .wpte-icon' => 'font-size: {{SIZE}}{{UNIT}};',
 				],
-				'description' => 'Set Arrow icon size..',
+				'description' => __( 'Set Arrow icon size..', 'product-layouts' ),
 			]
 		);
 
@@ -361,7 +361,7 @@ class Layout extends AdminRender {
 						'selector'    => [
 							'{{WRAPPER}} .wpte_carousel_arrows.wpte_carousel_prev' => 'left: {{SIZE}}{{UNIT}};',
 						],
-						'description' => 'Set Arrow icon Position X.',
+						'description' => __( 'Set Arrow icon Position X.', 'product-layouts' ),
 					]
 				);
 
@@ -396,7 +396,7 @@ class Layout extends AdminRender {
 						'selector'    => [
 							'{{WRAPPER}} .wpte_carousel_arrows.wpte_carousel_prev' => 'top: {{SIZE}}{{UNIT}};',
 						],
-						'description' => 'Set Arrow icon Position Y.',
+						'description' => __( 'Set Arrow icon Position Y.', 'product-layouts' ),
 					]
 				);
 
@@ -445,7 +445,7 @@ class Layout extends AdminRender {
 						'selector'    => [
 							'{{WRAPPER}} .wpte_carousel_arrows.wpte_carousel_next' => 'right: {{SIZE}}{{UNIT}};',
 						],
-						'description' => 'Set Arrow icon Position X.',
+						'description' => __( 'Set Arrow icon Position X.', 'product-layouts' ),
 					]
 				);
 
@@ -480,7 +480,7 @@ class Layout extends AdminRender {
 						'selector'    => [
 							'{{WRAPPER}} .wpte_carousel_arrows.wpte_carousel_next' => 'top: {{SIZE}}{{UNIT}};',
 						],
-						'description' => 'Set Arrow icon Position Y.',
+						'description' => __( 'Set Arrow icon Position Y.', 'product-layouts' ),
 					]
 				);
 
@@ -678,7 +678,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_product_layout_dots',
 			[
-				'label'     => 'Carousel Dots',
+				'label'     => __( 'Carousel Dots', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [
 					'carousel_show_dots' => 'yes',
@@ -712,7 +712,7 @@ class Layout extends AdminRender {
 				'selector'    => [
 					'{{WRAPPER}} .wpte-product-layouts-carousel-wrapper .swiper-pagination-bullet' => 'width: {{SIZE}}{{UNIT}};',
 				],
-				'description' => 'Set dots width with multiple options.',
+				'description' => __( 'Set dots width with multiple options.', 'product-layouts' ),
 			]
 		);
 
@@ -742,7 +742,7 @@ class Layout extends AdminRender {
 				'selector'    => [
 					'{{WRAPPER}} .wpte-product-layouts-carousel-wrapper .swiper-pagination-bullet' => 'height: {{SIZE}}{{UNIT}};',
 				],
-				'description' => 'Set dots height with multiple options.',
+				'description' => __( 'Set dots height with multiple options.', 'product-layouts' ),
 			]
 		);
 
@@ -777,7 +777,7 @@ class Layout extends AdminRender {
 				'selector'    => [
 					'{{WRAPPER}} .wpte-product-layouts-carousel-wrapper .wpte-swiper-pagination' => 'left: {{SIZE}}{{UNIT}} !important;',
 				],
-				'description' => 'Set Dots position with Position Y. left to right',
+				'description' => __( 'Set Dots position with Position Y. left to right', 'product-layouts' ),
 			]
 		);
 
@@ -812,7 +812,7 @@ class Layout extends AdminRender {
 				'selector'    => [
 					'{{WRAPPER}} .wpte-product-layouts-carousel-wrapper .wpte-swiper-pagination' => 'bottom: {{SIZE}}{{UNIT}} !important;',
 				],
-				'description' => 'Set Dots position with Position Y. bottom to top',
+				'description' => __( 'Set Dots position with Position Y. bottom to top', 'product-layouts' ),
 			]
 		);
 
@@ -847,7 +847,7 @@ class Layout extends AdminRender {
 				'selector'    => [
 					'{{WRAPPER}} .wpte-product-layouts-carousel-wrapper .wpte-swiper-pagination .swiper-pagination-bullet' => 'margin-right: {{SIZE}}{{UNIT}};',
 				],
-				'description' => 'Set dots spacing with multiple options.',
+				'description' => __( 'Set dots spacing with multiple options.', 'product-layouts' ),
 			]
 		);
 

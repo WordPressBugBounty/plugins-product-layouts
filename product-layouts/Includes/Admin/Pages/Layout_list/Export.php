@@ -47,9 +47,9 @@ class Export {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$action = isset( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$id     = isset( $_GET['id'] ) ? sanitize_text_field( wp_unslash( $_GET['id'] ) ) : '';
+		$id = isset( $_GET['id'] ) ? absint( wp_unslash( $_GET['id'] ) ) : 0;
 
-		if ( $action === 'export' && $id ) {
+		if ( $action === 'export' && $id && current_user_can( 'manage_options' ) ) {
 			$dbData    = wpte_get_layout( $id );
 			$dbDataArr = json_decode( wp_json_encode( $dbData ), true );
 			$arrgg     = [ 'style' => $dbDataArr ];

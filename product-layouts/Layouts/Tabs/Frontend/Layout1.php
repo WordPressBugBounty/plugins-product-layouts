@@ -33,15 +33,21 @@ class Layout1 extends Public_Render {
 
 		global $wpdb;
 
-		$shortcode_id = isset( $settings['wpte_product_layout_tabs_style_1_get_layout'] ) ? $settings['wpte_product_layout_tabs_style_1_get_layout'] : '';
+		$shortcode_id = isset( $settings['wpte_product_layout_tabs_style_1_get_layout'] ) ? absint( $settings['wpte_product_layout_tabs_style_1_get_layout'] ) : 0;
 		$user         = 'admin';
-		$db_data      = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . $wpdb->prefix . 'wpte_product_layout_style WHERE id = %d ', $shortcode_id ), ARRAY_A );
-		$style_name   = explode( '-', ucfirst( $db_data['style_name'] ) );
-		$cls          = '\WPTE_PRODUCT_LAYOUT\Layouts\\' . $style_name[0] . '\Frontend\Layout' . $style_name[1];
+		$db_data      = $shortcode_id ? $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . $wpdb->prefix . 'wpte_product_layout_style WHERE id = %d ', $shortcode_id ), ARRAY_A ) : null;
+		$style_name   = $db_data ? explode( '-', ucfirst( (string) $db_data['style_name'] ) ) : [];
+		$cls          = isset( $style_name[1] ) ? '\WPTE_PRODUCT_LAYOUT\Layouts\\' . $style_name[0] . '\Frontend\Layout' . $style_name[1] : '';
 		$all          = isset( $settings['wpte_pl_tabs_category_all'] ) && $settings['wpte_pl_tabs_category_all'] === 'yes' ? true : false;
 
-		if ( isset( $settings['wpte_product_layout_tabs_product_category'] ) && '' !== $settings['wpte_product_layout_tabs_product_category'] ) {
-			$categories = $settings['wpte_product_layout_tabs_product_category'];
+		// The layout the tabs show was deleted or never chosen: show nothing
+		// instead of stopping the page with a fatal error.
+		if ( ! $cls || ! class_exists( $cls ) ) {
+			return;
+		}
+
+		if ( ! empty( $settings['wpte_product_layout_tabs_product_category'] ) ) {
+			$categories = array_map( 'absint', (array) $settings['wpte_product_layout_tabs_product_category'] );
 		} elseif ( wpte_get_category_ids() ) {
 			$categories = wpte_get_category_ids();
 		} else {
@@ -65,7 +71,7 @@ class Layout1 extends Public_Render {
 				?>
 			</ul>
 			<?php
-			if ( ! $all ) {
+			if ( ! $all && $categories ) {
 				$settings = json_decode( $db_data['rawdata'], true );
 				$settings['wpte_product_layout_product_category'] = $categories[0];
 				$db_data['rawdata']                               = wp_json_encode( $settings );

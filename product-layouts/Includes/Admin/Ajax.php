@@ -54,13 +54,13 @@ class Ajax
 	public function wpte_create_new_layout()
 	{
 
-		if (! current_user_can('manage_options')) {
-			return;
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
 		}
 
 		$nonce = isset($_REQUEST['_nonce']) && '' !== $_REQUEST['_nonce'] ? sanitize_text_field(wp_unslash($_REQUEST['_nonce'])) : '';
 		if (! wp_verify_nonce($nonce, 'wpte-new-create-nonce')) {
-			return esc_html__('Nonce Varification Failed!', 'product-layouts');
+			wp_send_json_error( null, 403 );
 		}
 
 		$name        = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
@@ -79,6 +79,15 @@ class Ajax
 			]
 		);
 
+		// The error answer used to sit after the success answer, so it never ran.
+		if ( is_wp_error( $insert_id ) ) {
+			wp_send_json_error(
+				[
+					'message' => __( 'Data Insert Failed Please retry again!', 'product-layouts' ),
+				]
+			);
+		}
+
 		wpte_layout_update_style($insert_id, $this->wrapper_for($stylesheet, $insert_id));
 
 		wp_send_json_success(
@@ -86,14 +95,52 @@ class Ajax
 				'url' => $this->url_conveter([$style_name, $insert_id]),
 			]
 		);
+	}
 
-		if (is_wp_error($insert_id)) {
-			wp_send_json_error(
-				[
-					'message' => __('Data Insert Failed Please retry again!', 'product-layouts'),
-				]
-			);
+	/**
+	 * Turns the editor's posted name/value pairs into the settings array.
+	 *
+	 * Entries that are not name/value pairs are skipped: a plain string in the
+	 * list used to stop the request with a TypeError.
+	 *
+	 * @since 1.4.7
+	 * @param mixed $rawdatas Filtered POST value.
+	 * @return array
+	 */
+	private function settings_from_pairs( $rawdatas ) {
+		$rawdata = [];
+		foreach ( is_array( $rawdatas ) ? $rawdatas : [] as $rawdata_val ) {
+			if ( ! is_array( $rawdata_val ) || ! isset( $rawdata_val['name'] ) || ! is_string( $rawdata_val['name'] ) || ! array_key_exists( 'value', $rawdata_val ) || ! is_scalar( $rawdata_val['value'] ) ) {
+				continue;
+			}
+			if ( strpos( $rawdata_val['name'], '[]' ) !== false ) {
+				$name               = str_replace( '[]', '', $rawdata_val['name'] );
+				$rawdata[ $name ][] = $rawdata_val['value'];
+			} else {
+				$rawdata[ $rawdata_val['name'] ] = $rawdata_val['value'];
+			}
 		}
+		return $rawdata;
+	}
+
+	/**
+	 * Loads a layout row and its class for the editor's save and preview requests,
+	 * or answers 400: an unknown or deleted id used to be a fatal error.
+	 *
+	 * @since 1.4.7
+	 * @param int    $id   Layout id.
+	 * @param string $side "Backend" or "Frontend".
+	 * @return array The row and the class name.
+	 */
+	private function layout_class_or_fail( $id, $side ) {
+		global $wpdb;
+		$db_data   = $id ? $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . $wpdb->prefix . 'wpte_product_layout_style WHERE id = %d', $id ), ARRAY_A ) : null;
+		$StyleName = $db_data ? explode( '-', ucfirst( (string) $db_data['style_name'] ) ) : [];
+		$cls       = isset( $StyleName[1] ) ? '\WPTE_PRODUCT_LAYOUT\Layouts\\' . $StyleName[0] . '\\' . $side . '\Layout' . $StyleName[1] : '';
+		if ( ! $cls || ! class_exists( $cls ) ) {
+			wp_send_json_error( null, 400 );
+		}
+		return [ $db_data, $cls ];
 	}
 
 	/**
@@ -104,13 +151,13 @@ class Ajax
 	public function wpte_delete_shortcodes()
 	{
 
-		if (! current_user_can('manage_options')) {
-			return;
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
 		}
 
 		$nonce = isset($_REQUEST['_nonce']) && '' !== $_REQUEST['_nonce'] ? sanitize_text_field(wp_unslash($_REQUEST['_nonce'])) : '';
 		if (! wp_verify_nonce($nonce, 'wpte-delete-nonce')) {
-			return esc_html__('Nonce Varification Failed!', 'product-layouts');
+			wp_send_json_error( null, 403 );
 		}
 
 		$id = isset($_POST['id']) ? intval($_POST['id']) : '';
@@ -126,41 +173,27 @@ class Ajax
 	public function wpte_editor_update_form()
 	{
 
-		if (! current_user_can('manage_options')) {
-			return;
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
 		}
 
 		$nonce = isset($_REQUEST['_nonce']) && '' !== $_REQUEST['_nonce'] ? sanitize_text_field(wp_unslash($_REQUEST['_nonce'])) : '';
 		if (! wp_verify_nonce($nonce, 'wpte-editor-update-nonce')) {
-			return esc_html__('Nonce Varification Failed!', 'product-layouts');
+			wp_send_json_error( null, 403 );
 		}
 
-		$id       = isset($_POST['wpteid']) ? intval($_POST['wpteid']) : '';
-		$rawdatas = ! empty($_POST['rawdata']) && is_array($_POST['rawdata']) ? filter_input(INPUT_POST, 'rawdata', FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY) : [];
-		$rawdata  = [];
-		foreach ($rawdatas as $rawdata_val) {
-			if (strpos($rawdata_val['name'], '[]') !== false) {
-				$name = str_replace('[]', '', $rawdata_val['name']);
-				$rawdata[$name][] = $rawdata_val['value'];
-			} else {
-				$name = $rawdata_val['name'];
-				$rawdata[$name] = $rawdata_val['value'];
-			}
-		}
-		$rawdata  = $rawdata ? wp_json_encode($rawdata) : '';
-		$settings = json_decode($rawdata, true);
-		wpte_layout_update($id, $rawdata);
+		$id       = isset( $_POST['wpteid'] ) ? intval( $_POST['wpteid'] ) : 0;
+		$rawdatas = ! empty( $_POST['rawdata'] ) && is_array( $_POST['rawdata'] ) ? filter_input( INPUT_POST, 'rawdata', FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY ) : [];
+		$rawdata  = $this->settings_from_pairs( $rawdatas );
+		$rawdata  = $rawdata ? wp_json_encode( $rawdata ) : '';
+		$settings = json_decode( $rawdata, true );
 
-		global $wpdb;
-		$db_data   = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . $wpdb->prefix . 'wpte_product_layout_style WHERE id = %d', $id), ARRAY_A);
-		$StyleName = explode('-', ucfirst($db_data['style_name']));
-		$cls       = '\WPTE_PRODUCT_LAYOUT\Layouts\\' . $StyleName[0] . '\Backend\Layout' . $StyleName[1];
+		list( , $cls ) = $this->layout_class_or_fail( $id, 'Backend' );
+		wpte_layout_update( $id, $rawdata );
 
-		if (class_exists($cls)) {
-			$CLAS = new $cls('admin');
-		}
+		$CLAS = new $cls( 'admin' );
 
-		return $CLAS->template_css_render($id, $settings);
+		return $CLAS->template_css_render( $id, $settings );
 	}
 
 	/**
@@ -171,39 +204,25 @@ class Ajax
 	public function wpte_w_get_productc()
 	{
 
-		if (! current_user_can('manage_options')) {
-			return;
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
 		}
 
 		$nonce =isset($_REQUEST['_nonce']) && '' !== $_REQUEST['_nonce'] ? sanitize_text_field(wp_unslash($_REQUEST['_nonce'])) : '';
 		if (! wp_verify_nonce($nonce, 'wpte-editor-update-nonce')) {
-			return esc_html__('Nonce Varification Failed!', 'product-layouts');
+			wp_send_json_error( null, 403 );
 		}
 
-		global $wpdb;
-		$id        = isset($_POST['id']) ? intval($_POST['id']) : '';
-		$rawdatas  = ! empty($_POST['rawdata']) && is_array($_POST['rawdata']) ? filter_input(INPUT_POST, 'rawdata', FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY) : [];
-		$rawdata   = [];
-		foreach ($rawdatas as $rawdata_val) {
-			if (strpos($rawdata_val['name'], '[]') !== false) {
-				$name = str_replace('[]', '', $rawdata_val['name']);
-				$rawdata[$name][] = $rawdata_val['value'];
-			} else {
-				$name = $rawdata_val['name'];
-				$rawdata[$name] = $rawdata_val['value'];
-			}
-		}
-		$rawdata   = $rawdata ? wp_json_encode($rawdata) : '';
-		$settings  = json_decode($rawdata, true);
+		$id        = isset( $_POST['id'] ) ? intval( $_POST['id'] ) : 0;
+		$rawdatas  = ! empty( $_POST['rawdata'] ) && is_array( $_POST['rawdata'] ) ? filter_input( INPUT_POST, 'rawdata', FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY ) : [];
+		$rawdata   = $this->settings_from_pairs( $rawdatas );
+		$rawdata   = $rawdata ? wp_json_encode( $rawdata ) : '';
+		$settings  = (array) json_decode( $rawdata, true );
 		$user      = 'admin';
-		$db_data   = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . $wpdb->prefix . 'wpte_product_layout_style WHERE id = %d ', $id), ARRAY_A);
-		$StyleName = explode('-', ucfirst($db_data['style_name']));
 
-		$cls = '\WPTE_PRODUCT_LAYOUT\Layouts\\' . $StyleName[0] . '\Frontend\Layout' . $StyleName[1];
+		list( , $cls ) = $this->layout_class_or_fail( $id, 'Frontend' );
 
-		if (class_exists($cls)) {
-			$clas = new $cls([], $user);
-		}
+		$clas = new $cls( [], $user );
 
 		$clas->layout_render($settings, $user);
 
@@ -231,13 +250,13 @@ class Ajax
 	public function wpte_shortcode_update_name()
 	{
 
-		if (! current_user_can('manage_options')) {
-			return;
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
 		}
 
 		$nonce = isset($_REQUEST['_nonce']) && '' !== $_REQUEST['_nonce'] ? sanitize_text_field(wp_unslash($_REQUEST['_nonce'])) : '';
 		if (! wp_verify_nonce($nonce, 'wpte-editor-update-nonce')) {
-			return esc_html__('Nonce Varification Failed!', 'product-layouts');
+			wp_send_json_error( null, 403 );
 		}
 
 		$id   = isset($_POST['wpteid']) && $_POST['wpteid'] !== '' ? intval($_POST['wpteid']) : '';
@@ -267,8 +286,8 @@ class Ajax
 	 */
 	public function wpte_shortcode_import_layout()
 	{
-		if (! current_user_can('manage_options')) {
-			return;
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
 		}
 
 		$nonce = isset($_REQUEST['_nonce']) ? sanitize_text_field(wp_unslash($_REQUEST['_nonce'])) : '';
@@ -302,11 +321,12 @@ class Ajax
 
 		$name        = isset($style['name']) && is_scalar($style['name']) ? sanitize_text_field($style['name']) : '';
 		$style_name  = isset($style['style_name']) && is_scalar($style['style_name']) ? sanitize_text_field($style['style_name']) : '';
-		$rawdata     = isset($style['rawdata']) && is_scalar($style['rawdata']) ? stripslashes(sanitize_text_field($style['rawdata'])) : '';
+		$rawdata     = isset( $style['rawdata'] ) && is_scalar( $style['rawdata'] ) ? $this->encode_rawdata( stripslashes( sanitize_text_field( $style['rawdata'] ) ) ) : '';
 		$stylesheet  = isset($style['stylesheet']) && is_scalar($style['stylesheet']) ? sanitize_text_field($style['stylesheet']) : '';
 		$font_family = isset($style['font_family']) && is_scalar($style['font_family']) ? sanitize_text_field($style['font_family']) : '';
 
-		if (! $style_name && ! $rawdata && ! $stylesheet) {
+		// Settings that are not valid JSON would render nothing on the storefront, so the file is refused.
+		if ( ( ! $style_name && ! $rawdata && ! $stylesheet ) || ( '' !== $rawdata && ! is_array( json_decode( $rawdata, true ) ) ) ) {
 			wp_send_json_success(
 				[
 					'failed' => __('Invalid JSON File! Please import a exported valid JSON file.', 'product-layouts'),
@@ -332,6 +352,34 @@ class Ajax
 				'url' => $this->url_conveter([$style_name, $insert_id]),
 			]
 		);
+	}
+
+	/**
+	 * Gives imported settings the same encoding the editor's own save gives
+	 * them: quotes and angle brackets in every value become HTML entities.
+	 *
+	 * The editor save runs through FILTER_SANITIZE_FULL_SPECIAL_CHARS, so a
+	 * saved value can never hold a raw quote; an imported file could, which
+	 * let a crafted file put extra attributes into the editor's controls.
+	 * Entities already present are kept as they are, so a file exported from
+	 * the editor imports unchanged.
+	 *
+	 * @since 1.4.7
+	 * @param string $rawdata Settings JSON from the file.
+	 * @return string
+	 */
+	private function encode_rawdata( $rawdata ) {
+		$settings = json_decode( $rawdata, true );
+		if ( ! is_array( $settings ) ) {
+			return $rawdata;
+		}
+		$encode = function ( $value ) use ( &$encode ) {
+			if ( is_array( $value ) ) {
+				return array_map( $encode, $value );
+			}
+			return is_string( $value ) ? htmlspecialchars( $value, ENT_QUOTES, 'UTF-8', false ) : $value;
+		};
+		return wp_json_encode( array_map( $encode, $settings ) );
 	}
 
 	/**
@@ -361,13 +409,13 @@ class Ajax
 	public function wpte_clone_layout()
 	{
 
-		if (! current_user_can('manage_options')) {
-			return;
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
 		}
 
 		$nonce = isset($_REQUEST['_nonce']) ? sanitize_text_field(wp_unslash($_REQUEST['_nonce'])) : '';
 		if (! wp_verify_nonce($nonce, 'wpte-new-create-nonce')) {
-			return esc_html__('Nonce Varification Failed!', 'product-layouts');
+			wp_send_json_error( null, 403 );
 		}
 
 		$id         = isset($_POST['id']) ? intval($_POST['id']) : '';
@@ -388,13 +436,13 @@ class Ajax
 	public function wpte_settings_form()
 	{
 
-		if (! current_user_can('manage_options')) {
-			return;
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
 		}
 
 		$nonce = isset($_REQUEST['_nonce']) && '' !== $_REQUEST['_nonce'] ? sanitize_text_field(wp_unslash($_REQUEST['_nonce'])) : '';
 		if (! wp_verify_nonce($nonce, 'wpte-settings-nonce')) {
-			return esc_html__('Nonce Varification Failed!', 'product-layouts');
+			wp_send_json_error( null, 403 );
 		}
 
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
@@ -404,8 +452,11 @@ class Ajax
 
 		$data = [];
 
-		foreach ($items as $item) {
-			$data[$item['name']] = $item['value'];
+		foreach ( is_array( $items ) ? $items : [] as $item ) {
+			if ( ! is_array( $item ) || ! isset( $item['name'] ) || ! is_string( $item['name'] ) || ! array_key_exists( 'value', $item ) || ! is_scalar( $item['value'] ) ) {
+				continue;
+			}
+			$data[ $item['name'] ] = $item['value'];
 		}
 
 		update_option('wpte_pl_settings', $data);

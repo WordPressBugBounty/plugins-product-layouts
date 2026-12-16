@@ -37,7 +37,7 @@
 				? window.wpteBlockData.editUrls[ props.attributes.layoutId ]
 				: '';
 			var i18n       = ( window.wpteBlockData && window.wpteBlockData.i18n ) ? window.wpteBlockData.i18n : {};
-			var options    = [ { value: '', label: '— ' + ( i18n.selectLayout || 'Select a Layout' ) + ' —' } ].concat( layouts );
+			var options    = [ { value: '', label: i18n.selectLayout || 'Select Layout' } ].concat( layouts );
 
 			var inspectorPanel = el(
 				InspectorControls,

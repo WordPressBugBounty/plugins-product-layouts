@@ -20,7 +20,7 @@ class Flipbox extends Create {
 	 */
 	public function json_data() {
 		$this->TEMPLATE = [
-			'caption-1' => [
+			'flipbox-1' => [
 				'name'   => 'Flipbox 1',
 				'status' => '',
 				'src'    => '',

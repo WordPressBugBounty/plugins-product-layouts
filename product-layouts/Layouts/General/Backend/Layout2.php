@@ -41,7 +41,7 @@ class Layout2 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-general-style-2-icons',
 			[
-				'label'     => 'Cart Icon Setting',
+				'label'     => __( 'Cart Icon Setting', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [
 					'wpte_general_products_show_icons' => 'yes',

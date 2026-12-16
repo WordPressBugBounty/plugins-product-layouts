@@ -3,7 +3,7 @@
         'name' => 'wpkin/product-layouts',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'dc16bcabd0ed314cc46466b5238ac2257bd9f877',
+        'reference' => '584e98a65e4fd8c7dca8b0add64f7c2c9c90b974',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'freemius/wordpress-sdk' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'fa43eb92ae9dffa0d9f5ae11b5a1739bd7222308',
+            'reference' => '0875c4ee3c941572f44d60cb2a687c54295db3d7',
             'type' => 'library',
             'install_path' => __DIR__ . '/../freemius/wordpress-sdk',
             'aliases' => array(
@@ -24,7 +24,7 @@
         'wpkin/product-layouts' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'dc16bcabd0ed314cc46466b5238ac2257bd9f877',
+            'reference' => '584e98a65e4fd8c7dca8b0add64f7c2c9c90b974',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

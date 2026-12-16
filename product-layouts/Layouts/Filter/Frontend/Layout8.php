@@ -37,7 +37,7 @@ class Layout8 extends Public_Render {
 		$is_title          = isset( $settings['wpte_filters_title_show'] ) && $settings['wpte_filters_title_show'] ? $settings['wpte_filters_title_show'] : '';
 		$custom_title      = isset( $settings['wpte_filters_custom_title'] ) && $settings['wpte_filters_custom_title'] ? $settings['wpte_filters_custom_title'] : '';
 		$custom_title_text = isset( $settings['wpte_filters_custom_title_text'] ) && $settings['wpte_filters_custom_title_text'] ? $settings['wpte_filters_custom_title_text'] : '';
-		$hide_empty        = isset( $settings['wpte_f_hide_empty'] ) && $settings['wpte_f_hide_empty'] ? true : false;
+		$hide_empty        = isset( $settings['wpte_f_hide_empty'] ) && 'yes' === $settings['wpte_f_hide_empty'];
 
 		// WooCommerce registers brands in core from 9.4; older stores use a plugin taxonomy.
 		$brand_taxonomy = wpte_get_brand_taxonomy();

@@ -35,11 +35,17 @@ class Layout1 extends Public_Render {
 
 		global $wpdb;
 
-		$shortcode_id = isset( $settings['wpte_product_layout_carousel_style'] ) ? $settings['wpte_product_layout_carousel_style'] : '';
+		$shortcode_id = isset( $settings['wpte_product_layout_carousel_style'] ) ? absint( $settings['wpte_product_layout_carousel_style'] ) : 0;
 		$user         = 'admin';
-		$db_data      = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . $wpdb->prefix . 'wpte_product_layout_style WHERE id = %d ', $shortcode_id ), ARRAY_A );
-		$style_name   = explode( '-', ucfirst( $db_data['style_name'] ) );
-		$cls          = '\WPTE_PRODUCT_LAYOUT\Layouts\\' . $style_name[0] . '\Frontend\Layout' . $style_name[1];
+		$db_data      = $shortcode_id ? $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . $wpdb->prefix . 'wpte_product_layout_style WHERE id = %d ', $shortcode_id ), ARRAY_A ) : null;
+		$style_name   = $db_data ? explode( '-', ucfirst( (string) $db_data['style_name'] ) ) : [];
+		$cls          = isset( $style_name[1] ) ? '\WPTE_PRODUCT_LAYOUT\Layouts\\' . $style_name[0] . '\Frontend\Layout' . $style_name[1] : '';
+
+		// The layout this carousel shows was deleted or never chosen: show nothing
+		// instead of stopping the page with a fatal error.
+		if ( ! $cls || ! class_exists( $cls ) ) {
+			return;
+		}
 		?>
 		<div class="wpte-product-layouts-carousel-wrapper">
 			<?php
@@ -51,24 +57,26 @@ class Layout1 extends Public_Render {
 		</div>
 		<?php
 
-		$lap = isset( $settings['wpte_carousel_slider_per_view-lap-size'] ) && '' !== $settings['wpte_carousel_slider_per_view-lap-size'] ? $settings['wpte_carousel_slider_per_view-lap-size'] : 4;
-		$tab = isset( $settings['wpte_carousel_slider_per_view-tab-size'] ) && '' !== $settings['wpte_carousel_slider_per_view-tab-size'] ? $settings['wpte_carousel_slider_per_view-tab-size'] : 2;
-		$mob = isset( $settings['wpte_carousel_slider_per_view-mob-size'] ) && '' !== $settings['wpte_carousel_slider_per_view-mob-size'] ? $settings['wpte_carousel_slider_per_view-mob-size'] : 1;
+		// Every number below is written into the inline script, so it is cast first.
+		$lap = isset( $settings['wpte_carousel_slider_per_view-lap-size'] ) && '' !== $settings['wpte_carousel_slider_per_view-lap-size'] ? (int) $settings['wpte_carousel_slider_per_view-lap-size'] : 4;
+		$tab = isset( $settings['wpte_carousel_slider_per_view-tab-size'] ) && '' !== $settings['wpte_carousel_slider_per_view-tab-size'] ? (int) $settings['wpte_carousel_slider_per_view-tab-size'] : 2;
+		$mob = isset( $settings['wpte_carousel_slider_per_view-mob-size'] ) && '' !== $settings['wpte_carousel_slider_per_view-mob-size'] ? (int) $settings['wpte_carousel_slider_per_view-mob-size'] : 1;
 
-		$space_between_lap = isset( $settings['wpte_carousel_slider_space_between-lap-size'] ) && '' !== $settings['wpte_carousel_slider_space_between-lap-size'] ? $settings['wpte_carousel_slider_space_between-lap-size'] : 20;
-		$space_between_tab = isset( $settings['wpte_carousel_slider_space_between-tab-size'] ) && '' !== $settings['wpte_carousel_slider_space_between-tab-size'] ? $settings['wpte_carousel_slider_space_between-tab-size'] : 20;
-		$space_between_mob = isset( $settings['wpte_carousel_slider_space_between-mob-size'] ) && '' !== $settings['wpte_carousel_slider_space_between-mob-size'] ? $settings['wpte_carousel_slider_space_between-mob-size'] : 10;
+		$space_between_lap = isset( $settings['wpte_carousel_slider_space_between-lap-size'] ) && '' !== $settings['wpte_carousel_slider_space_between-lap-size'] ? (int) $settings['wpte_carousel_slider_space_between-lap-size'] : 20;
+		$space_between_tab = isset( $settings['wpte_carousel_slider_space_between-tab-size'] ) && '' !== $settings['wpte_carousel_slider_space_between-tab-size'] ? (int) $settings['wpte_carousel_slider_space_between-tab-size'] : 20;
+		$space_between_mob = isset( $settings['wpte_carousel_slider_space_between-mob-size'] ) && '' !== $settings['wpte_carousel_slider_space_between-mob-size'] ? (int) $settings['wpte_carousel_slider_space_between-mob-size'] : 10;
 
-		$lap_item = isset( $settings['wpte_carousel_slide_to_scroll-lap-size'] ) && '' !== $settings['wpte_carousel_slide_to_scroll-lap-size'] ? $settings['wpte_carousel_slide_to_scroll-lap-size'] : 3;
-		$tab_item = isset( $settings['wpte_carousel_slide_to_scroll-tab-size'] ) && '' !== $settings['wpte_carousel_slide_to_scroll-tab-size'] ? $settings['wpte_carousel_slide_to_scroll-tab-size'] : 2;
-		$mob_item = isset( $settings['wpte_carousel_slide_to_scroll-mob-size'] ) && '' !== $settings['wpte_carousel_slide_to_scroll-mob-size'] ? $settings['wpte_carousel_slide_to_scroll-mob-size'] : 1;
+		$lap_item = isset( $settings['wpte_carousel_slide_to_scroll-lap-size'] ) && '' !== $settings['wpte_carousel_slide_to_scroll-lap-size'] ? (int) $settings['wpte_carousel_slide_to_scroll-lap-size'] : 3;
+		$tab_item = isset( $settings['wpte_carousel_slide_to_scroll-tab-size'] ) && '' !== $settings['wpte_carousel_slide_to_scroll-tab-size'] ? (int) $settings['wpte_carousel_slide_to_scroll-tab-size'] : 2;
+		$mob_item = isset( $settings['wpte_carousel_slide_to_scroll-mob-size'] ) && '' !== $settings['wpte_carousel_slide_to_scroll-mob-size'] ? (int) $settings['wpte_carousel_slide_to_scroll-mob-size'] : 1;
 
-		$prev = '<i class="' . $settings['wpte_carousel_left_arrow'] . '"></i>';
-		$next = '<i class="' . $settings['wpte_carousel_right_arrow'] . '"></i>';
+		// Icon class names only (the markup is placed inside a script string).
+		$prev = '<i class="' . wpte_sanitize_icon_class( isset( $settings['wpte_carousel_left_arrow'] ) ? $settings['wpte_carousel_left_arrow'] : '' ) . '"></i>';
+		$next = '<i class="' . wpte_sanitize_icon_class( isset( $settings['wpte_carousel_right_arrow'] ) ? $settings['wpte_carousel_right_arrow'] : '' ) . '"></i>';
 
 		$_autoplay       = isset( $settings['carousel_autoplay'] ) && 'yes' === $settings['carousel_autoplay'] ? true : false;
-		$autoplayspeed   = isset( $settings['carousel_autoplay_speed'] ) ? $settings['carousel_autoplay_speed'] : 2000;
-		$speed           = isset( $settings['carousel_speed'] ) ? $settings['carousel_speed'] : 500;
+		$autoplayspeed   = isset( $settings['carousel_autoplay_speed'] ) && '' !== $settings['carousel_autoplay_speed'] ? (int) $settings['carousel_autoplay_speed'] : 2000;
+		$speed           = isset( $settings['carousel_speed'] ) && '' !== $settings['carousel_speed'] ? (int) $settings['carousel_speed'] : 500;
 		$_pause_on_hover = isset( $settings['carousel_pause_on_hover'] ) && 'yes' === $settings['carousel_pause_on_hover'] ? true : false;
 		$infinite        = isset( $settings['carousel_infinite'] ) && 'yes' === $settings['carousel_infinite'] ? 'true' : 'false';
 		$adaptiveheight  = isset( $settings['carousel_adaptive_height'] ) && 'yes' === $settings['carousel_adaptive_height'] ? 'true' : 'false';
@@ -136,18 +144,19 @@ class Layout1 extends Public_Render {
 					' . $arrows . '
 					' . $dots . '
 					breakpoints: {
-						// when window width is >= 320px
+						// The same device bands as the editor preview and the saved per-device styles:
+						// mobile up to 668px, tablet 669px to 993px, desktop from 994px.
 						320: {
 						slidesPerView: ' . $mob . ',
 						slidesPerGroup: ' . $mob_item . ',
 						spaceBetween: ' . $space_between_mob . '
 						},
-						480: {
+						669: {
 						slidesPerView: ' . $tab . ',
 						slidesPerGroup: ' . $tab_item . ',
 						spaceBetween: ' . $space_between_tab . '
 						},
-						768: {
+						994: {
 						slidesPerView: ' . $lap . ',
 						slidesPerGroup: ' . $lap_item . ',
 						spaceBetween: ' . $space_between_lap . '

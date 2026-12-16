@@ -33,7 +33,7 @@ class Layout4 extends Layout {
 		$this->start_controls_section(
 			'wpte_product_layout_settings',
 			[
-				'label'   => 'Layouts',
+				'label'   => __( 'Layouts', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -44,7 +44,7 @@ class Layout4 extends Layout {
 			'status',
 			$this->style,
 			[
-				'label' => 'All Premium',
+				'label' => __( 'All Premium', 'product-layouts' ),
 				'type'  => Controls::HIDDEN,
 				'value' => 'p',
 			]
@@ -54,7 +54,7 @@ class Layout4 extends Layout {
 			'wpte_product_layout_effect_heading',
 			$this->style,
 			[
-				'label'     => 'Effects',
+				'label'     => __( 'Effects', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -70,21 +70,21 @@ class Layout4 extends Layout {
 				// 'multiple' => true,
 				'default' => 'open-horizontal',
 				'options' => [
-					'reveal'              => 'Border Reveal',
-					'reveal-vertical'     => 'Border Reveal Vertical',
-					'reveal-horizontal'   => 'Border Reveal Horizontal',
-					'reveal-corners-1'    => 'Border Reveal Corners One',
-					'reveal-corners-2'    => 'Border Reveal Corners Two',
-					'reveal-top-left'     => 'Border Reveal Top Left',
-					'reveal-top-right'    => 'Border Reveal Top Right',
-					'reveal-bottom-left'  => 'Border Reveal Bottom Left',
-					'reveal-bottom-right' => 'Border Reveal Bottom Right',
-					'reveal-cc-1'         => 'Border Reveal CC One',
-					'reveal-ccc-1'        => 'Border Reveal CCC One',
-					'reveal-cc-2'         => 'Border Reveal CC Two',
-					'reveal-ccc-2'        => 'Border Reveal CCC Two',
-					'reveal-cc-3'         => 'Border Reveal CC Three',
-					'reveal-ccc-3'        => 'Border Reveal CCC Three',
+					'reveal'              => __( 'Border Reveal', 'product-layouts' ),
+					'reveal-vertical'     => __( 'Border Reveal Vertical', 'product-layouts' ),
+					'reveal-horizontal'   => __( 'Border Reveal Horizontal', 'product-layouts' ),
+					'reveal-corners-1'    => __( 'Border Reveal Corners One', 'product-layouts' ),
+					'reveal-corners-2'    => __( 'Border Reveal Corners Two', 'product-layouts' ),
+					'reveal-top-left'     => __( 'Border Reveal Top Left', 'product-layouts' ),
+					'reveal-top-right'    => __( 'Border Reveal Top Right', 'product-layouts' ),
+					'reveal-bottom-left'  => __( 'Border Reveal Bottom Left', 'product-layouts' ),
+					'reveal-bottom-right' => __( 'Border Reveal Bottom Right', 'product-layouts' ),
+					'reveal-cc-1'         => __( 'Border Reveal CC One', 'product-layouts' ),
+					'reveal-ccc-1'        => __( 'Border Reveal CCC One', 'product-layouts' ),
+					'reveal-cc-2'         => __( 'Border Reveal CC Two', 'product-layouts' ),
+					'reveal-ccc-2'        => __( 'Border Reveal CCC Two', 'product-layouts' ),
+					'reveal-cc-3'         => __( 'Border Reveal CC Three', 'product-layouts' ),
+					'reveal-ccc-3'        => __( 'Border Reveal CCC Three', 'product-layouts' ),
 				],
 			]
 		);

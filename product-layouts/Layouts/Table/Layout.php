@@ -60,7 +60,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_product_settings',
 			[
-				'label'   => 'Product Query',
+				'label'   => __( 'Product Query', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -82,7 +82,7 @@ class Layout extends AdminRender {
 			'wpte_product_layout_product_category',
 			$this->style,
 			[
-				'label' => 'Product Category',
+				'label' => __( 'Product Category', 'product-layouts' ),
 				'type'  => Controls::CATEGORIES,
 			]
 		);
@@ -91,7 +91,7 @@ class Layout extends AdminRender {
 			'wpte_product_layout_product_type',
 			$this->style,
 			[
-				'label' => 'Product Type',
+				'label' => __( 'Product Type', 'product-layouts' ),
 				'type'  => Controls::PRODUCTTYPE,
 			]
 		);
@@ -100,7 +100,7 @@ class Layout extends AdminRender {
 			'wpte_product_layout_include_product',
 			$this->style,
 			[
-				'label' => 'Include Products',
+				'label' => __( 'Include Products', 'product-layouts' ),
 				'type'  => Controls::PRODUCT,
 			]
 		);
@@ -109,7 +109,7 @@ class Layout extends AdminRender {
 			'wpte_product_layout_exclude_product',
 			$this->style,
 			[
-				'label' => 'Exclude Products',
+				'label' => __( 'Exclude Products', 'product-layouts' ),
 				'type'  => Controls::PRODUCT,
 			]
 		);
@@ -140,8 +140,8 @@ class Layout extends AdminRender {
 				'type'    => Controls::SELECT,
 				'loader'  => true,
 				'options' => [
-					'asc'  => 'Ascending',
-					'desc' => 'Descending',
+					'asc'  => __( 'Ascending', 'product-layouts' ),
+					'desc' => __( 'Descending', 'product-layouts' ),
 				],
 				'default' => 'desc',
 			]
@@ -191,7 +191,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-table-body',
 			[
-				'label'   => 'Product Table Settings',
+				'label'   => __( 'Product Table Settings', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -207,15 +207,15 @@ class Layout extends AdminRender {
 				'options'     => [
 					'left'   => [
 						'title' => __( 'Left', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignleft',
+						'icon'  => __( 'dashicons dashicons-editor-alignleft', 'product-layouts' ),
 					],
 					'center' => [
 						'title' => __( 'Center', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-aligncenter',
+						'icon'  => __( 'dashicons dashicons-editor-aligncenter', 'product-layouts' ),
 					],
 					'right'  => [
 						'title' => __( 'Right', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignright',
+						'icon'  => __( 'dashicons dashicons-editor-alignright', 'product-layouts' ),
 					],
 				],
 				'selector'    => [
@@ -229,7 +229,7 @@ class Layout extends AdminRender {
 			'wpte_product_table_header',
 			$this->style,
 			[
-				'label'     => 'Table Header',
+				'label'     => __( 'Table Header', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -311,7 +311,7 @@ class Layout extends AdminRender {
 			'wpte_product_table_body',
 			$this->style,
 			[
-				'label'     => 'Table Body',
+				'label'     => __( 'Table Body', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -470,7 +470,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-table-image',
 			[
-				'label'     => 'Image Styles',
+				'label'     => __( 'Image Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_table_products_show_image' => 'yes' ],
 			]
@@ -715,7 +715,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_product_layout_table_title',
 			[
-				'label'     => 'Title Styles',
+				'label'     => __( 'Title Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_table_products_show_title' => 'yes' ],
 			]
@@ -771,7 +771,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_product_layout_table_description',
 			[
-				'label'     => 'Description Styles',
+				'label'     => __( 'Description Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_table_products_show_description' => 'yes' ],
 			]
@@ -850,7 +850,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-table-price',
 			[
-				'label'     => 'Price Styles',
+				'label'     => __( 'Price Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_table_products_show_price' => 'yes' ],
 			]
@@ -896,9 +896,9 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-table-quantity',
 			[
-				'label'     => 'Quantity Styles',
+				'label'     => __( 'Quantity Styles', 'product-layouts' ),
 				'showing'   => true,
-				'condition' => [ 'wpte_table_products_show_icons' => 'yes' ],
+				'condition' => [ 'wpte_table_products_show_qty' => 'yes' ],
 			]
 		);
 
@@ -1058,7 +1058,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-table-cart-icons',
 			[
-				'label'     => 'Button Styles',
+				'label'     => __( 'Button Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_table_products_show_icons' => 'yes' ],
 			]

@@ -195,24 +195,35 @@ class Ajax {
 			$this->send_nonce_expired();
 		}
 
+		// Both lists come from the visitor: entries that are not name/value pairs are
+		// skipped (a string entry used to stop the request with a TypeError).
 		$cart_items = isset( $_POST['cart_item_data'] ) ? filter_input( INPUT_POST, 'cart_item_data', FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY ) : [];
+		$cart_items = is_array( $cart_items ) ? $cart_items : [];
 		$variation  = [];
-		if ( ! empty( $cart_items ) ) {
-			foreach ( $cart_items as $key => $value ) {
-				if ( preg_match( '/^attribute*/', $value['name'] ) ) {
-					$variation[ $value['name'] ] = sanitize_text_field( $value['value'] );
-				}
+		foreach ( $cart_items as $key => $value ) {
+			if ( ! is_array( $value ) || ! isset( $value['name'], $value['value'] ) || ! is_string( $value['name'] ) || ! is_scalar( $value['value'] ) ) {
+				continue;
+			}
+			if ( preg_match( '/^attribute*/', $value['name'] ) ) {
+				$variation[ sanitize_text_field( $value['name'] ) ] = sanitize_text_field( $value['value'] );
 			}
 		}
 
 		if ( isset( $_POST['product_data'] ) ) {
 			$product_data = filter_input( INPUT_POST, 'product_data', FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY );
+			$product_data = is_array( $product_data ) ? $product_data : [];
 
 			foreach ( $product_data as $item ) {
-				$product_id   = isset( $item['product_id'] ) ? sanitize_text_field( $item['product_id'] ) : 0;
-				$variation_id = isset( $item['variation_id'] ) ? sanitize_text_field( $item['variation_id'] ) : 0;
-				$quantity     = isset( $item['quantity'] ) ? sanitize_text_field( $item['quantity'] ) : 0;
+				if ( ! is_array( $item ) ) {
+					continue;
+				}
+				$product_id   = isset( $item['product_id'] ) && is_scalar( $item['product_id'] ) ? absint( $item['product_id'] ) : 0;
+				$variation_id = isset( $item['variation_id'] ) && is_scalar( $item['variation_id'] ) ? absint( $item['variation_id'] ) : 0;
+				$quantity     = isset( $item['quantity'] ) && is_scalar( $item['quantity'] ) ? wc_stock_amount( wp_unslash( $item['quantity'] ) ) : 0;
 
+				if ( ! $product_id ) {
+					continue;
+				}
 				if ( $variation_id ) {
 					WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variation );
 				} else {
@@ -241,12 +252,11 @@ class Ajax {
 	 */
 	public function add_product_to_compare( $product_id ) {
 
-		$_ids = filter_input( INPUT_COOKIE, 'wpte_product_compare_id', FILTER_SANITIZE_STRING );
-		$ids  = isset( $_COOKIE['wpte_product_compare_id'] ) ? json_decode( $_ids ) : [];
-		$ids  = is_array( $ids ) ? $ids : [];
+		$product_id = absint( $product_id );
+		$ids        = wpte_compare_cookie_ids();
 
-		if ( ! in_array( $product_id, $ids ) ) {
-			$this->products_list[] = absint( $product_id );
+		if ( ! in_array( $product_id, $ids, true ) ) {
+			$this->products_list[] = $product_id;
 			if ( $ids ) {
 				$arg = array_merge( $ids, $this->products_list );
 			} else {
@@ -282,11 +292,9 @@ class Ajax {
 		$this->add_product_to_compare( $product_id );
 
 		if ( isset( $_COOKIE['wpte_product_compare_id'] ) ) {
-			$_ids        = filter_input( INPUT_COOKIE, 'wpte_product_compare_id', FILTER_SANITIZE_STRING );
-			$product_ids = isset( $_COOKIE['wpte_product_compare_id'] ) ? json_decode( $_ids ) : [];
-			$product_ids = is_array( $product_ids ) ? $product_ids : [];
+			$product_ids = wpte_compare_cookie_ids();
 
-			if ( ! in_array( $product_id, $product_ids ) ) {
+			if ( ! in_array( $product_id, $product_ids, true ) ) {
 				if ( $product_ids ) {
 					$new_list = array_merge( $product_ids, $this->products_list );
 				} else {
@@ -343,12 +351,11 @@ class Ajax {
 	 */
 	public function remove_product_to_compare( $product_id ) {
 
-		$_ids = filter_input( INPUT_COOKIE, 'wpte_product_compare_id', FILTER_SANITIZE_STRING );
-		$ids  = isset( $_COOKIE['wpte_product_compare_id'] ) ? json_decode( $_ids ) : [];
-		$ids  = is_array( $ids ) ? $ids : [];
+		$product_id = absint( $product_id );
+		$ids        = wpte_compare_cookie_ids();
 
-		if ( in_array( $product_id, $ids ) ) {
-			$key = array_search( $product_id, $ids );
+		if ( in_array( $product_id, $ids, true ) ) {
+			$key = array_search( $product_id, $ids, true );
 			if ( false !== $key ) {
 				unset( $ids[ $key ] );
 			}
@@ -397,6 +404,8 @@ class Ajax {
 		$data           = ! empty( $_POST['data'] ) ? filter_input( INPUT_POST, 'data', FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY ) : [];
 		$wpte_attribute = ! empty( $_POST['wpte_attribute'] ) ? filter_input( INPUT_POST, 'wpte_attribute', FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY ) : [];
 		$ids            = is_array( $ids ) ? $ids : [];
+		$data           = is_array( $data ) ? $data : [];
+		$wpte_attribute = is_array( $wpte_attribute ) ? $wpte_attribute : [];
 
 		$user = 'admin';
 		list( $dbData, $clas ) = $this->load_layout( $layoutid );
@@ -433,7 +442,7 @@ class Ajax {
 			if ( isset( $data[ "wpte-product-filter-form-$id" ][ 'wpte_product_filter_price_' . $id ] ) && '' !== $data[ "wpte-product-filter-form-$id" ][ 'wpte_product_filter_price_' . $id ] ) {
 				$min_max_price = $data[ "wpte-product-filter-form-$id" ][ 'wpte_product_filter_price_' . $id ];
 			}
-			if ( isset( $data[ "wpte-product-filter-form-$id" ][ 'wpte_product_filter_attribute_' . $id ] ) && '' !== $data[ "wpte-product-filter-form-$id" ][ 'wpte_product_filter_attribute_' . $id ] ) {
+			if ( isset( $data[ "wpte-product-filter-form-$id" ][ 'wpte_product_filter_attribute_' . $id ] ) && '' !== $data[ "wpte-product-filter-form-$id" ][ 'wpte_product_filter_attribute_' . $id ] && isset( $wpte_attribute[ $id ] ) && is_string( $wpte_attribute[ $id ] ) ) {
 				$attributes[ $wpte_attribute[ $id ] ] = $data[ "wpte-product-filter-form-$id" ][ 'wpte_product_filter_attribute_' . $id ];
 			}
 		}
@@ -547,6 +556,7 @@ class Ajax {
 		$layoutid = isset( $_POST['layoutid'] ) ? intval( $_POST['layoutid'] ) : '';
 		$data     = ! empty( $_POST['data'] ) ? filter_input( INPUT_POST, 'data', FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY ) : [];
 		$ids      = is_array( $ids ) ? $ids : [];
+		$data     = is_array( $data ) ? $data : [];
 
 		$user = 'admin';
 		list( $dbData, $clas ) = $this->load_layout( $layoutid );
@@ -648,6 +658,7 @@ class Ajax {
 		$current_page = isset( $_POST['current_page'] ) ? intval( $_POST['current_page'] ) : '';
 		$data         = ! empty( $_POST['data'] ) ? filter_input( INPUT_POST, 'data', FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY ) : [];
 		$ids          = is_array( $ids ) ? $ids : [];
+		$data         = is_array( $data ) ? $data : [];
 
 		$user = 'admin';
 		list( $dbData, $clas ) = $this->load_layout( $layoutid );

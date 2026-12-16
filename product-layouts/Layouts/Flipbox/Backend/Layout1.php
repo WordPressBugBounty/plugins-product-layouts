@@ -33,7 +33,7 @@ class Layout1 extends Layout {
 		$this->start_controls_section(
 			'wpte_product_layout_settings',
 			[
-				'label'   => 'Layouts',
+				'label'   => __( 'Layouts', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -44,7 +44,7 @@ class Layout1 extends Layout {
 			'wpte_product_layout_effect_heading',
 			$this->style,
 			[
-				'label'     => 'Effects',
+				'label'     => __( 'Effects', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -60,10 +60,10 @@ class Layout1 extends Layout {
 				// 'multiple' => true,
 				'default' => 'left-to-righ',
 				'options' => [
-					'top-to-bottom' => 'Top to Bottom',
-					'bottom-to-top' => 'Bottom to Top',
-					'right-to-left' => 'Right to Left',
-					'left-to-right' => 'Left to Right',
+					'top-to-bottom' => __( 'Top to Bottom', 'product-layouts' ),
+					'bottom-to-top' => __( 'Bottom to Top', 'product-layouts' ),
+					'right-to-left' => __( 'Right to Left', 'product-layouts' ),
+					'left-to-right' => __( 'Left to Right', 'product-layouts' ),
 				],
 			]
 		);
@@ -81,7 +81,7 @@ class Layout1 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-flipbox-style-1-icons',
 			[
-				'label'   => 'Button Setting',
+				'label'   => __( 'Button Setting', 'product-layouts' ),
 				'showing' => true,
 			]
 		);

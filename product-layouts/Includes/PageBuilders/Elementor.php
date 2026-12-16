@@ -13,6 +13,26 @@ class Elementor {
 		}
 		add_action( 'elementor/widgets/register', [ $this, 'register' ] );
 		add_action( 'elementor/editor/after_enqueue_styles', [ $this, 'editor_icon_style' ] );
+		add_action( 'elementor/editor/after_enqueue_scripts', [ $this, 'editor_script' ] );
+	}
+
+	/**
+	 * Sets the widget's Edit Layout link to the layout chosen in Select Layout. Elementor adds a RAW_HTML control's
+	 * HTML to the panel without running its scripts, so this runs in the editor page and works on the button
+	 * whenever it is pointed at, focused or clicked (the panel is drawn again on every tab change).
+	 */
+	public function editor_script() {
+		$script = "jQuery( document ).on( 'mouseenter focus click', '.wpte-edit-layout-btn', function ( e ) {
+			var btn = jQuery( this ), urls = {}, url;
+			try { urls = JSON.parse( btn.attr( 'data-wpte-urls' ) || '{}' ); } catch ( err ) { urls = {}; }
+			url = urls[ String( btn.closest( '#elementor-panel' ).find( 'select[data-setting=\"id\"]' ).val() ) ];
+			if ( url && /^https?:\\/\\//.test( url ) ) {
+				btn.attr( 'href', url );
+			} else if ( 'click' === e.type ) {
+				e.preventDefault();
+			}
+		} );";
+		wp_add_inline_script( 'elementor-editor', $script );
 	}
 
 	public function editor_icon_style() {
@@ -126,18 +146,15 @@ function wpte_define_product_layouts_elementor_widget() {
 					]
 				);
 
-				// Build URL map as a JS object literal using esc_js() — no HTML encoding issues.
-				$urls_js = '';
-				foreach ( $edit_urls as $lid => $url ) {
-					$urls_js .= '"' . esc_js( (string) $lid ) . '":"' . esc_js( $url ) . '",';
-				}
-				$urls_js = rtrim( $urls_js, ',' );
-
+				// The editor URL of every layout, by its number, in a data attribute of the button. Elementor puts this
+				// control's HTML into the panel without running scripts in it, so the link is set by the editor script
+				// added in Elementor::editor_script() from the layout chosen in Select Layout.
 				$this->add_control(
 					'edit_layout_btn',
 					[
 						'type'      => \Elementor\Controls_Manager::RAW_HTML,
-						'raw'       => '<a class="wpte-edit-layout-btn" href="#" target="_blank"
+						'raw'       => '<a class="wpte-edit-layout-btn" href="#" target="_blank" rel="noopener"
+								data-wpte-urls="' . esc_attr( wp_json_encode( $edit_urls ) ) . '"
 								style="display:inline-flex;align-items:center;gap:6px;margin-top:4px;
 								       padding:7px 18px;background:#6d59ef;color:#fff;border-radius:4px;
 								       text-decoration:none;font-size:13px;font-weight:600;
@@ -145,27 +162,7 @@ function wpte_define_product_layouts_elementor_widget() {
 								onmouseover="this.style.background=\'#5a48d4\'"
 								onmouseout="this.style.background=\'#6d59ef\'">
 								&#9998; ' . esc_html__( 'Edit Layout', 'product-layouts' ) . '
-							</a>
-							<script>
-							(function() {
-								var urls = {' . $urls_js . '};
-								function wpteInit() {
-									var select = document.querySelector( ".elementor-control-id select" );
-									var btn    = document.querySelector( ".wpte-edit-layout-btn" );
-									if ( ! select || ! btn ) {
-										setTimeout( wpteInit, 100 );
-										return;
-									}
-									function setUrl() {
-										var url = urls[ select.value ];
-										if ( url ) { btn.href = url; }
-									}
-									setUrl();
-									select.addEventListener( "change", setUrl );
-								}
-								setTimeout( wpteInit, 0 );
-							})();
-							</script>',
+							</a>',
 						'separator' => 'before',
 					]
 				);

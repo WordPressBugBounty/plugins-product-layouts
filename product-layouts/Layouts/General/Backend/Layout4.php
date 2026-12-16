@@ -21,7 +21,7 @@ class Layout4 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-general-qv-icons',
 			[
-				'label'     => 'Icon Styles',
+				'label'     => __( 'Icon Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_general_products_show_icons' => 'yes' ],
 			]
@@ -199,7 +199,7 @@ class Layout4 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-general-button-icons',
 			[
-				'label'     => 'Button Styles',
+				'label'     => __( 'Button Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_general_products_show_icons' => 'yes' ],
 			]
@@ -487,7 +487,7 @@ class Layout4 extends Layout {
 			'status',
 			$this->style,
 			[
-				'label' => 'All Premium',
+				'label' => __( 'All Premium', 'product-layouts' ),
 				'type'  => Controls::HIDDEN,
 				'value' => 'p',
 			]
@@ -497,7 +497,7 @@ class Layout4 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-general-style-4-cart-icons',
 			[
-				'label'     => 'Cart Icon Setting',
+				'label'     => __( 'Cart Icon Setting', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [
 					'wpte_general_products_show_icons' => 'yes',
@@ -527,7 +527,7 @@ class Layout4 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-general-style-4-wishlist',
 			[
-				'label'     => 'Wish List Setting',
+				'label'     => __( 'Wish List Setting', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [
 					'wpte_general_products_show_icons' => 'yes',
@@ -575,7 +575,7 @@ class Layout4 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-general-style-4-quickview-icons-title',
 			[
-				'label'   => 'Quick View',
+				'label'   => __( 'Quick View', 'product-layouts' ),
 				'showing' => true,
 			]
 		);

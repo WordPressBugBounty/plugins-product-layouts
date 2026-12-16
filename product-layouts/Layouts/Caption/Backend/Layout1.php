@@ -33,7 +33,7 @@ class Layout1 extends Layout {
 		$this->start_controls_section(
 			'wpte_product_layout_settings',
 			[
-				'label'   => 'Layouts',
+				'label'   => __( 'Layouts', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -44,7 +44,7 @@ class Layout1 extends Layout {
 			'wpte_product_layout_effect_heading',
 			$this->style,
 			[
-				'label'     => 'Effects',
+				'label'     => __( 'Effects', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -60,12 +60,12 @@ class Layout1 extends Layout {
 				// 'multiple' => true,
 				'default' => 'horizontal',
 				'options' => [
-					'horizontal' => 'Blinds Horizontal',
-					'vertical'   => 'Blinds Vertical',
-					'up'         => 'Blinds Up',
-					'down'       => 'Blinds Down',
-					'left'       => 'Blinds Left',
-					'right'      => 'Blinds Right',
+					'horizontal' => __( 'Blinds Horizontal', 'product-layouts' ),
+					'vertical'   => __( 'Blinds Vertical', 'product-layouts' ),
+					'up'         => __( 'Blinds Up', 'product-layouts' ),
+					'down'       => __( 'Blinds Down', 'product-layouts' ),
+					'left'       => __( 'Blinds Left', 'product-layouts' ),
+					'right'      => __( 'Blinds Right', 'product-layouts' ),
 				],
 			]
 		);

@@ -33,7 +33,7 @@ class Layout8 extends Layout {
 		$this->start_controls_section(
 			'wpte_product_layout_settings',
 			[
-				'label'   => 'Layouts',
+				'label'   => __( 'Layouts', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -44,7 +44,7 @@ class Layout8 extends Layout {
 			'status',
 			$this->style,
 			[
-				'label' => 'All Premium',
+				'label' => __( 'All Premium', 'product-layouts' ),
 				'type'  => Controls::HIDDEN,
 				'value' => 'p',
 			]
@@ -54,7 +54,7 @@ class Layout8 extends Layout {
 			'wpte_product_layout_effect_heading',
 			$this->style,
 			[
-				'label'     => 'Effects',
+				'label'     => __( 'Effects', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -70,9 +70,9 @@ class Layout8 extends Layout {
 				// 'multiple' => true,
 				'default' => 'horizontal',
 				'options' => [
-					'dive'     => 'Drive',
-					'dive-cc'  => 'Drive CC',
-					'dive-ccc' => 'Drive CCC',
+					'dive'     => __( 'Drive', 'product-layouts' ),
+					'dive-cc'  => __( 'Drive CC', 'product-layouts' ),
+					'dive-ccc' => __( 'Drive CCC', 'product-layouts' ),
 				],
 			]
 		);

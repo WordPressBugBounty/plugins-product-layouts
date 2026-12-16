@@ -50,7 +50,7 @@ class Layout1 extends Public_Render {
 		$showQuantity    = isset( $settings['wpte_list_products_show_qty'] ) ? $settings['wpte_list_products_show_qty'] : '';
 		$showButton      = isset( $settings['wpte_general_products_show_icons'] ) ? $settings['wpte_general_products_show_icons'] : '';
 		$image_size      = isset( $settings['wpte_product_layout_table_style_1_image_size'] ) ? $settings['wpte_product_layout_table_style_1_image_size'] : '';
-		$productExcerpt  = isset( $settings['wpte_product_layout_table_style_1_excerpt'] ) ? $settings['wpte_product_layout_table_style_1_excerpt'] : 10;
+		$productExcerpt  = isset( $settings['wpte_product_layout_list_style_1_excerpt'] ) ? $settings['wpte_product_layout_list_style_1_excerpt'] : 10;
 
 		$query = new \WP_Query( $args );
 		if ( $query->have_posts() ) {
@@ -96,12 +96,7 @@ class Layout1 extends Public_Render {
 					<div class="wpte-product-list-product-description">
 						<p>
 						<?php
-						$short_desc = '';
-						if ( $product->get_short_description() ) {
-							$short_desc = wpte_single_product_summary( $product->get_short_description(), $productExcerpt );
-						} else {
-							$short_desc = wpte_single_product_summary( $product->get_description(), $productExcerpt );
-						}
+						$short_desc = wpte_product_summary( $product, $productExcerpt );
 						echo wp_kses( $short_desc, true );
 						?>
 						</p>

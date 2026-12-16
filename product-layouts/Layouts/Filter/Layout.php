@@ -28,7 +28,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_settings',
 			[
-				'label'   => 'Layouts',
+				'label'   => __( 'Layouts', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -40,7 +40,7 @@ class Layout extends AdminRender {
 				// 'multiple' => true,
 				'default'     => '',
 				'options'     => wpte_get_shortcode_list(),
-				'description' => 'Select a style. This filter will effect the shortcode',
+				'description' => __( 'Select a style. This filter will effect the shortcode', 'product-layouts' ),
 			]
 		);
 		$this->add_control(
@@ -51,7 +51,7 @@ class Layout extends AdminRender {
 				'loader'      => true,
 				'default'     => 'normal',
 				'css'         => 'margin-bottom: 20px',
-				'description' => 'Change the filter style.',
+				'description' => __( 'Change the filter style.', 'product-layouts' ),
 				'options'     => [
 					'normal'   => esc_html__( 'Normal', 'product-layouts' ),
 					'dropdown' => esc_html__( 'DropDown', 'product-layouts' ),
@@ -70,7 +70,7 @@ class Layout extends AdminRender {
 					'label_on'     => __( 'Yes', 'product-layouts' ),
 					'label_off'    => __( 'No', 'product-layouts' ),
 					'return_value' => 'yes',
-					'description'  => 'Display the number of posts.',
+					'description'  => __( 'Display the number of posts.', 'product-layouts' ),
 				]
 			);
 		}
@@ -153,7 +153,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_settings',
 			[
-				'label'   => 'Layouts',
+				'label'   => __( 'Layouts', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -166,7 +166,7 @@ class Layout extends AdminRender {
 				// 'multiple' => true,
 				'default'     => '',
 				'options'     => wpte_get_shortcode_list(),
-				'description' => 'Select a style. This filter will effect the shortcode',
+				'description' => __( 'Select a style. This filter will effect the shortcode', 'product-layouts' ),
 			]
 		);
 		$this->add_control(
@@ -176,7 +176,7 @@ class Layout extends AdminRender {
 				'type'        => Controls::SELECT,
 				'loader'      => true,
 				'default'     => 'color',
-				'description' => 'Change the attribute.',
+				'description' => __( 'Change the attribute.', 'product-layouts' ),
 				'options'     => wpte_get_attribute_list(),
 			]
 		);
@@ -188,7 +188,7 @@ class Layout extends AdminRender {
 				'type'        => Controls::SELECT,
 				'loader'      => true,
 				'default'     => 'style_1',
-				'description' => 'Change color box style.',
+				'description' => __( 'Change color box style.', 'product-layouts' ),
 				'options'     => [
 					'style_1' => esc_html__( 'Style 1', 'product-layouts' ),
 					'style_2' => esc_html__( 'Style 2', 'product-layouts' ),
@@ -203,7 +203,7 @@ class Layout extends AdminRender {
 				'loader'      => true,
 				'default'     => 'normal',
 				'css'         => 'margin-bottom: 20px',
-				'description' => 'Change the filter style.',
+				'description' => __( 'Change the filter style.', 'product-layouts' ),
 				'options'     => [
 					'normal'   => esc_html__( 'Normal', 'product-layouts' ),
 					'dropdown' => esc_html__( 'DropDown', 'product-layouts' ),
@@ -221,7 +221,7 @@ class Layout extends AdminRender {
 				'label_on'     => __( 'Yes', 'product-layouts' ),
 				'label_off'    => __( 'No', 'product-layouts' ),
 				'return_value' => 'yes',
-				'description'  => 'Display the text content.',
+				'description'  => __( 'Display the text content.', 'product-layouts' ),
 			]
 		);
 
@@ -235,7 +235,7 @@ class Layout extends AdminRender {
 				'label_on'     => __( 'Yes', 'product-layouts' ),
 				'label_off'    => __( 'No', 'product-layouts' ),
 				'return_value' => 'yes',
-				'description'  => 'Display the number of posts.',
+				'description'  => __( 'Display the number of posts.', 'product-layouts' ),
 			]
 		);
 
@@ -249,7 +249,7 @@ class Layout extends AdminRender {
 				'label_on'     => __( 'Yes', 'product-layouts' ),
 				'label_off'    => __( 'No', 'product-layouts' ),
 				'return_value' => 'yes',
-				'description'  => 'Hide attribute if no post available',
+				'description'  => __( 'Hide attribute if no post available', 'product-layouts' ),
 			]
 		);
 
@@ -267,7 +267,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_settings',
 			[
-				'label'   => 'Layouts',
+				'label'   => __( 'Layouts', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -279,7 +279,7 @@ class Layout extends AdminRender {
 				'loader'      => true,
 				'default'     => '',
 				'options'     => wpte_get_shortcode_list(),
-				'description' => 'Select a style. This filter will effect the shortcode',
+				'description' => __( 'Select a style. This filter will effect the shortcode', 'product-layouts' ),
 			]
 		);
 
@@ -291,7 +291,7 @@ class Layout extends AdminRender {
 				'loader'      => true,
 				'default'     => 'normal',
 				'css'         => 'margin-bottom: 20px',
-				'description' => 'Change the filter style.',
+				'description' => __( 'Change the filter style.', 'product-layouts' ),
 				'options'     => [
 					'normal'   => esc_html__( 'Normal', 'product-layouts' ),
 					'dropdown' => esc_html__( 'DropDown', 'product-layouts' ),
@@ -309,7 +309,7 @@ class Layout extends AdminRender {
 				'label_on'     => __( 'Yes', 'product-layouts' ),
 				'label_off'    => __( 'No', 'product-layouts' ),
 				'return_value' => 'yes',
-				'description'  => 'Display the number of posts.',
+				'description'  => __( 'Display the number of posts.', 'product-layouts' ),
 			]
 		);
 
@@ -338,7 +338,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_filter_title',
 			[
-				'label'   => 'Title',
+				'label'   => __( 'Title', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -603,11 +603,11 @@ class Layout extends AdminRender {
 				'options'     => [
 					'right' => [
 						'title' => __( 'Left', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignleft',
+						'icon'  => __( 'dashicons dashicons-editor-alignleft', 'product-layouts' ),
 					],
 					'left'  => [
 						'title' => __( 'Right', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignright',
+						'icon'  => __( 'dashicons dashicons-editor-alignright', 'product-layouts' ),
 					],
 				],
 				'selector'    => [
@@ -890,7 +890,7 @@ class Layout extends AdminRender {
 			'wpte_product_filter_checkbox_heading',
 			$this->style,
 			[
-				'label' => 'Checkbox Style',
+				'label' => __( 'Checkbox Style', 'product-layouts' ),
 				'type'  => Controls::HEADING,
 				'css'   => 'padding-top:10px; padding-bottom:10px',
 			]
@@ -1071,7 +1071,7 @@ class Layout extends AdminRender {
 			'wpte_product_filter_checkbox_text_heading',
 			$this->style,
 			[
-				'label'     => 'Text Style',
+				'label'     => __( 'Text Style', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -1109,7 +1109,7 @@ class Layout extends AdminRender {
 			'wpte_product_filter_checkbox_spacing_heading',
 			$this->style,
 			[
-				'label'     => 'Space',
+				'label'     => __( 'Space', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -1377,7 +1377,7 @@ class Layout extends AdminRender {
 			'wpte_product_filter_checkbox_icon_heading',
 			$this->style,
 			[
-				'label'     => 'Icon Style',
+				'label'     => __( 'Icon Style', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -1437,7 +1437,7 @@ class Layout extends AdminRender {
 			'wpte_product_filter_checkbox_spacing_heading',
 			$this->style,
 			[
-				'label'     => 'Space',
+				'label'     => __( 'Space', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -1570,7 +1570,7 @@ class Layout extends AdminRender {
 			'wpte_product_filter_radio_circle',
 			$this->style,
 			[
-				'label' => 'Circle Style',
+				'label' => __( 'Circle Style', 'product-layouts' ),
 				'type'  => Controls::HEADING,
 				'css'   => 'padding-top:10px; padding-bottom:10px',
 			]
@@ -1715,7 +1715,7 @@ class Layout extends AdminRender {
 			'wpte_product_filter_radio_text_heading',
 			$this->style,
 			[
-				'label'     => 'Text Style',
+				'label'     => __( 'Text Style', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -1753,7 +1753,7 @@ class Layout extends AdminRender {
 			'wpte_product_filter_radio_spacing_heading',
 			$this->style,
 			[
-				'label'     => 'Space',
+				'label'     => __( 'Space', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -2038,7 +2038,7 @@ class Layout extends AdminRender {
 			'wpte_product_filter_checkbox_heading',
 			$this->style,
 			[
-				'label' => 'Checkbox Style',
+				'label' => __( 'Checkbox Style', 'product-layouts' ),
 				'type'  => Controls::HEADING,
 				'css'   => 'padding-top:10px; padding-bottom:10px',
 			]
@@ -2254,7 +2254,7 @@ class Layout extends AdminRender {
 			'wpte_product_filter_checkbox_text_heading',
 			$this->style,
 			[
-				'label'     => 'Text Style',
+				'label'     => __( 'Text Style', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -2295,7 +2295,7 @@ class Layout extends AdminRender {
 			'wpte_product_filter_checkbox_spacing_heading',
 			$this->style,
 			[
-				'label'     => 'Space',
+				'label'     => __( 'Space', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',

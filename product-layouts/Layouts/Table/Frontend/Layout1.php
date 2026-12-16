@@ -118,12 +118,7 @@ class Layout1 extends Public_Render {
 						<td>
 							<div class="wpte-product-table-layout-description">
 								<?php
-								$product_summary = '';
-								if ( $product->get_short_description() ) {
-									$product_summary = wpte_single_product_summary( $product->get_short_description(), $productExcerpt );
-								} else {
-									$product_summary = wpte_single_product_summary( $product->get_description(), $productExcerpt );
-								}
+								$product_summary = wpte_product_summary( $product, $productExcerpt );
 								echo wp_kses( (string) $product_summary, wpte_plugins_allowedtags() );
 								?>
 							</div>
@@ -226,12 +221,7 @@ class Layout1 extends Public_Render {
 					<?php endif; if ( $showDescription ) : ?>
 						<div class="wpte-product-table-layout-description">
 						<?php
-						$pd_summary = '';
-						if ( $product->get_short_description() ) {
-							$pd_summary = wpte_single_product_summary( $product->get_short_description(), $productExcerpt );
-						} else {
-							$pd_summary = wpte_single_product_summary( $product->get_description(), $productExcerpt );
-						}
+						$pd_summary = wpte_product_summary( $product, $productExcerpt );
 						echo wp_kses( (string) $pd_summary, wpte_plugins_allowedtags() );
 						?>
 						</div>

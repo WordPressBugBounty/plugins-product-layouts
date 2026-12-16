@@ -74,10 +74,10 @@ class ArchivePage {
 		if ( $current_category && ! is_wp_error( $current_category ) ) {
 			$wpte_pl_settings = get_option( 'wpte_pl_settings' ) ? get_option( 'wpte_pl_settings' ) : [];
 
-			$filter_id = isset( $wpte_pl_settings['wpte-settings-filter-select'] ) && $wpte_pl_settings['wpte-settings-filter-select'] ? $wpte_pl_settings['wpte-settings-filter-select'] : '';
-			$layout_id = isset( $wpte_pl_settings['wpte-settings-category-select'] ) && $wpte_pl_settings['wpte-settings-category-select'] ? $wpte_pl_settings['wpte-settings-category-select'] : '';
+			$filter_id = isset( $wpte_pl_settings['wpte-settings-filter-select'] ) && $wpte_pl_settings['wpte-settings-filter-select'] ? absint( $wpte_pl_settings['wpte-settings-filter-select'] ) : '';
+			$layout_id = isset( $wpte_pl_settings['wpte-settings-category-select'] ) && $wpte_pl_settings['wpte-settings-category-select'] ? absint( $wpte_pl_settings['wpte-settings-category-select'] ) : '';
 
-			$cat_id = $current_category->term_id;
+			$cat_id = (int) $current_category->term_id;
 
 			$html .= "<div class='wpte-pl-cat-page-filter'>";
 			$html .= do_shortcode( "[wpte_product_layout catid=$cat_id id=$filter_id]" );

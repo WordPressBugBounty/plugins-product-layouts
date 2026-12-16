@@ -60,7 +60,7 @@ class Layout extends AdminRender {
 			$this->start_controls_section(
 				'wpte_product_layout_settings',
 				[
-					'label'   => 'Layouts',
+					'label'   => __( 'Layouts', 'product-layouts' ),
 					'showing' => true,
 				]
 			);
@@ -150,7 +150,7 @@ class Layout extends AdminRender {
 				'wpte_product_layout_header',
 				$this->style,
 				[
-					'label'     => 'Hide & Show',
+					'label'     => __( 'Hide & Show', 'product-layouts' ),
 					'type'      => Controls::HEADING,
 					'css'       => 'padding-top:10px; padding-bottom:10px',
 					'separator' => 'before',
@@ -254,7 +254,7 @@ class Layout extends AdminRender {
 			$this->start_controls_section(
 				'wpte_product_settings',
 				[
-					'label'   => 'Product Query',
+					'label'   => __( 'Product Query', 'product-layouts' ),
 					'showing' => true,
 				]
 			);
@@ -276,7 +276,7 @@ class Layout extends AdminRender {
 				'wpte_product_layout_product_category',
 				$this->style,
 				[
-					'label' => 'Product Category',
+					'label' => __( 'Product Category', 'product-layouts' ),
 					'type'  => Controls::CATEGORIES,
 				]
 			);
@@ -285,7 +285,7 @@ class Layout extends AdminRender {
 				'wpte_product_layout_product_type',
 				$this->style,
 				[
-					'label' => 'Product Type',
+					'label' => __( 'Product Type', 'product-layouts' ),
 					'type'  => Controls::PRODUCTTYPE,
 				]
 			);
@@ -294,7 +294,7 @@ class Layout extends AdminRender {
 				'wpte_product_layout_include_product',
 				$this->style,
 				[
-					'label' => 'Include Products',
+					'label' => __( 'Include Products', 'product-layouts' ),
 					'type'  => Controls::PRODUCT,
 				]
 			);
@@ -303,7 +303,7 @@ class Layout extends AdminRender {
 				'wpte_product_layout_exclude_product',
 				$this->style,
 				[
-					'label' => 'Exclude Products',
+					'label' => __( 'Exclude Products', 'product-layouts' ),
 					'type'  => Controls::PRODUCT,
 				]
 			);
@@ -334,8 +334,8 @@ class Layout extends AdminRender {
 					'type'    => Controls::SELECT,
 					'loader'  => true,
 					'options' => [
-						'asc'  => 'Ascending',
-						'desc' => 'Descending',
+						'asc'  => __( 'Ascending', 'product-layouts' ),
+						'desc' => __( 'Descending', 'product-layouts' ),
 					],
 					'default' => 'desc',
 				]
@@ -385,7 +385,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-call-to-action-body',
 			[
-				'label'   => 'Product Body',
+				'label'   => __( 'Product Body', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -558,7 +558,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-call-to-action-body-content',
 			[
-				'label'   => 'Product Body Content',
+				'label'   => __( 'Product Body Content', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -574,15 +574,15 @@ class Layout extends AdminRender {
 				'options'     => [
 					'left'   => [
 						'title' => __( 'Left', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignleft',
+						'icon'  => __( 'dashicons dashicons-editor-alignleft', 'product-layouts' ),
 					],
 					'center' => [
 						'title' => __( 'Center', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-aligncenter',
+						'icon'  => __( 'dashicons dashicons-editor-aligncenter', 'product-layouts' ),
 					],
 					'right'  => [
 						'title' => __( 'Right', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignright',
+						'icon'  => __( 'dashicons dashicons-editor-alignright', 'product-layouts' ),
 					],
 				],
 				'selector'    => [
@@ -745,7 +745,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-call-to-action-badge',
 			[
-				'label'     => 'Badge Styles',
+				'label'     => __( 'Badge Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_call_to_action_products_show_badge' => 'yes' ],
 			]
@@ -940,15 +940,15 @@ class Layout extends AdminRender {
 				'options'     => [
 					'start'  => [
 						'title' => __( 'Left', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignleft',
+						'icon'  => __( 'dashicons dashicons-editor-alignleft', 'product-layouts' ),
 					],
 					'center' => [
 						'title' => __( 'Center', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-aligncenter',
+						'icon'  => __( 'dashicons dashicons-editor-aligncenter', 'product-layouts' ),
 					],
 					'end'    => [
 						'title' => __( 'Right', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignright',
+						'icon'  => __( 'dashicons dashicons-editor-alignright', 'product-layouts' ),
 					],
 				],
 				'selector'    => [
@@ -1130,7 +1130,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-call-to-action-image',
 			[
-				'label'     => 'Image Styles',
+				'label'     => __( 'Image Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [
 					'wpte_call_to_action_products_show_image' => 'yes',
@@ -1372,7 +1372,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-call-to-action-icons',
 			[
-				'label'     => 'Icon Styles',
+				'label'     => __( 'Icon Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_general_products_show_icons' => 'yes' ],
 			]
@@ -1389,15 +1389,15 @@ class Layout extends AdminRender {
 				'options'     => [
 					'start'  => [
 						'title' => __( 'Start', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignleft',
+						'icon'  => __( 'dashicons dashicons-editor-alignleft', 'product-layouts' ),
 					],
 					'center' => [
 						'title' => __( 'Center', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-aligncenter',
+						'icon'  => __( 'dashicons dashicons-editor-aligncenter', 'product-layouts' ),
 					],
 					'end'    => [
 						'title' => __( 'End', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignright',
+						'icon'  => __( 'dashicons dashicons-editor-alignright', 'product-layouts' ),
 					],
 				],
 				'selector'    => [
@@ -1735,7 +1735,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-call-to-action-tooltip',
 			[
-				'label'   => 'Tooltip Styles',
+				'label'   => __( 'Tooltip Styles', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -1898,7 +1898,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-call-to-action-category',
 			[
-				'label'     => 'Category Styles',
+				'label'     => __( 'Category Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_call_to_action_products_show_cat' => 'yes' ],
 			]
@@ -2115,7 +2115,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_product_layout_call_to_action_title',
 			[
-				'label'     => 'Title Styles',
+				'label'     => __( 'Title Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_call_to_action_products_show_title' => 'yes' ],
 			]
@@ -2216,7 +2216,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_product_layout_call_to_action_rating',
 			[
-				'label'     => 'Rating Styles',
+				'label'     => __( 'Rating Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_call_to_action_products_show_rating' => 'yes' ],
 			]
@@ -2317,7 +2317,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_product_layout_call_to_action_price',
 			[
-				'label'     => 'Price Styles',
+				'label'     => __( 'Price Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_call_to_action_products_show_price' => 'yes' ],
 			]
@@ -2408,7 +2408,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-call-to-action-cart-icons',
 			[
-				'label'     => 'Cart Button Styles',
+				'label'     => __( 'Cart Button Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_general_products_show_icons' => 'yes' ],
 			]

@@ -151,6 +151,16 @@ abstract class AdminRender
 			),
 			ARRAY_A
 		);
+		if ( ! $this->dbdata ) {
+			wp_die(
+				esc_html__( 'This layout no longer exists.', 'product-layouts' ),
+				'',
+				[
+					'response'  => 404,
+					'back_link' => true,
+				]
+			);
+		}
 		$this->StyleName = explode('-', ucfirst($this->dbdata['style_name']));
 		if (! empty($this->dbdata['rawdata'])) {
 			$this->rawdata = json_decode($this->dbdata['rawdata'], true);

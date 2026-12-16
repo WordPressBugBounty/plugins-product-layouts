@@ -105,8 +105,9 @@ class Public_Render {
 	 */
 	public function loader() {
 
-		$this->style     = json_decode( $this->dbdata['rawdata'], true );
-		$this->CSSDATA   = $this->dbdata['stylesheet'];
+		$style           = json_decode( $this->dbdata['rawdata'], true );
+		$this->style     = is_array( $style ) ? $style : []; // Broken settings JSON used to stop the page.
+		$this->CSSDATA   = isset( $this->dbdata['stylesheet'] ) ? (string) $this->dbdata['stylesheet'] : '';
 		$this->WRAPPER   = 'wpte-product-layout-wrapper-' . $this->dbdata['id'];
 		$this->layout_id = $this->dbdata['id'];
 		$this->hooks();
@@ -146,10 +147,13 @@ class Public_Render {
 		$this->render();
 		$inlinecss = '';
 		if ( $this->CSSDATA === '' && $this->user === 'admin' ) {
-			$name    = explode( '-', $this->dbdata['style_name'] );
-			$cls     = '\WPTE_PRODUCT_LAYOUT\Layouts\\' . $name[0] . '\Backend\\Layout' . $name[1];
-			$CLASS      = new $cls( 'admin' );
-			$inlinecss .= $CLASS->inline_template_css_render( $this->style );
+			$name = explode( '-', (string) $this->dbdata['style_name'] );
+			$cls  = isset( $name[1] ) ? '\WPTE_PRODUCT_LAYOUT\Layouts\\' . $name[0] . '\Backend\\Layout' . $name[1] : '';
+			// Only when the class and method exist: a missing one used to be a fatal error in the preview.
+			if ( $cls && class_exists( $cls ) && method_exists( $cls, 'inline_template_css_render' ) ) {
+				$CLASS      = new $cls( 'admin' );
+				$inlinecss .= $CLASS->inline_template_css_render( $this->style );
+			}
 		} else {
 			$inlinecss .= $this->CSSDATA;
 		}
@@ -437,34 +441,35 @@ class Public_Render {
 			}
 		}
 
-		// Min Max price query
+		// Min Max price query. The value comes from the visitor's filter form, so only the
+		// known ranges count; an unknown one used to give PHP warnings and an empty range.
+		// "Above $70" has no upper end: it is "more than 70" (it was BETWEEN 71 AND -1, which
+		// never matched). The numeric cast makes every price a whole number, so each price
+		// falls in exactly one band.
 		if ( ! empty( $settings['wpte_product_layout_product_min_max_price'] ) ) {
-			$min_max_price = $settings['wpte_product_layout_product_min_max_price'];
-			if ( $min_max_price === '20' ) {
-				$min_price = 0;
-				$max_price = 20;
-			} elseif ( $min_max_price === '21-40' ) {
-				$min_price = 21;
-				$max_price = 40;
-			} elseif ( $min_max_price === '41-70' ) {
-				$min_price = 41;
-				$max_price = 70;
-			} elseif ( $min_max_price === '70' ) {
-				$min_price = 71;
-				$max_price = -1;
-			}
-
-			$args['meta_query'][] = [
-				'key'     => '_price',
-				'value'   => [ $min_price, $max_price ],
-				'type'    => 'numeric',
-				'compare' => 'BETWEEN',
+			$price_ranges  = [
+				'20'    => [ 0, 20 ],
+				'21-40' => [ 21, 40 ],
+				'41-70' => [ 41, 70 ],
+				'70'    => 70,
 			];
+			$min_max_price = $settings['wpte_product_layout_product_min_max_price'];
+			$min_max_price = is_scalar( $min_max_price ) ? (string) $min_max_price : '';
+
+			if ( isset( $price_ranges[ $min_max_price ] ) ) {
+				$range                = $price_ranges[ $min_max_price ];
+				$args['meta_query'][] = [
+					'key'     => '_price',
+					'value'   => $range,
+					'type'    => 'numeric',
+					'compare' => is_array( $range ) ? 'BETWEEN' : '>',
+				];
+			}
 		}
 
-		// Rating Query
+		// Rating Query (whole numbers 1 to 5 from the filter form).
 		if ( ! empty( $settings['wpte_product_layout_product_rating'] ) ) {
-			$ratings = $settings['wpte_product_layout_product_rating'];
+			$ratings      = array_filter( array_map( 'absint', (array) $settings['wpte_product_layout_product_rating'] ) );
 			$rating_query = [ 'relation' => 'OR' ];
 
 			foreach ( $ratings as $rating ) {
@@ -476,7 +481,9 @@ class Public_Render {
 				];
 			}
 
-			$args['meta_query'][] = $rating_query;
+			if ( count( $rating_query ) > 1 ) {
+				$args['meta_query'][] = $rating_query;
+			}
 		}
 
 		// Sort by Query
@@ -508,19 +515,26 @@ class Public_Render {
 			}
 		}
 
-		// Attribute Query
-		if ( $wpte_attributes ) {
+		// Attribute Query. Keys and terms come from the visitor's filter form: only
+		// registered product attribute taxonomies (pa_*) are queried.
+		if ( $wpte_attributes && is_array( $wpte_attributes ) ) {
 			$wpte_attributes_arr = [];
 			foreach ( $wpte_attributes as $a_key => $wpte_attribute ) {
+				$a_key = is_string( $a_key ) ? sanitize_key( $a_key ) : '';
+				if ( 0 !== strpos( $a_key, 'pa_' ) || ! taxonomy_exists( $a_key ) ) {
+					continue;
+				}
 				$wpte_attributes_arr[] = [
 					'taxonomy' => $a_key,
 					'field'    => 'slug',
-					'terms'    => $wpte_attribute,
+					'terms'    => array_map( 'sanitize_title', array_filter( (array) $wpte_attribute, 'is_scalar' ) ),
 					'operator' => 'IN',
 				];
 			}
 
-			$args['tax_query'][] = [ 'relation' => 'AND' ] + $wpte_attributes_arr;
+			if ( $wpte_attributes_arr ) {
+				$args['tax_query'][] = [ 'relation' => 'AND' ] + $wpte_attributes_arr;
+			}
 		}
 
 		return $args;
@@ -568,8 +582,8 @@ class Public_Render {
 	public function wpte_product_wishlist_render( $product_id, $operator = 'icon', $settings = [], $iconPosition = 'bottom' ) {
 
 		$product     = wc_get_product( $product_id );
-		$icon        = isset( $settings['wpte-product-wishlist-icon'] ) ? $settings['wpte-product-wishlist-icon'] : '';
-		$added_icon  = isset( $settings['wpte-product-wishlist-added-icon'] ) ? $settings['wpte-product-wishlist-added-icon'] : '';
+		$icon        = isset( $settings['wpte-product-wishlist-icon'] ) ? wpte_sanitize_icon_class( $settings['wpte-product-wishlist-icon'] ) : '';
+		$added_icon  = isset( $settings['wpte-product-wishlist-added-icon'] ) ? wpte_sanitize_icon_class( $settings['wpte-product-wishlist-added-icon'] ) : '';
 		$text        = isset( $settings['wpte-product-wishlist-text'] ) ? $settings['wpte-product-wishlist-text'] : '';
 		$added_text  = isset( $settings['wpte-product-wishlist-added-text'] ) ? $settings['wpte-product-wishlist-added-text'] : '';
 		$tooltip     = isset( $settings['wpte-product-wishlist-tooltip'] ) ? $settings['wpte-product-wishlist-tooltip'] : '';
@@ -615,6 +629,10 @@ class Public_Render {
 	 * @return mixed
 	 */
 	public function column_render( $id, $style ) {
+		$style = is_array( $style ) ? $style : [];
+		if ( ! isset( $style[ $id . '-lap' ] ) ) {
+			$style[ $id . '-lap' ] = '';
+		}
 		$file = $style[ $id . '-lap' ] . ' ';
 		if ( ! array_key_exists( $id . '-tab', $style ) || $style[ $id . '-tab' ] === '' ) :
 			$file .= $this->tab_column_render( $id, $style ) . ' ';
@@ -640,14 +658,16 @@ class Public_Render {
 	 */
 	public function wpte_product_compare_render( $product_id, $operator = 'icon', $settings = [], $iconPosition = 'bottom' ) {
 
-		$icon        = isset( $settings['wpte-product-compare-icon'] ) ? $settings['wpte-product-compare-icon'] : '';
-		$added_icon  = isset( $settings['wpte-product-compare-added-icon'] ) ? $settings['wpte-product-compare-added-icon'] : '';
+		$icon        = isset( $settings['wpte-product-compare-icon'] ) ? wpte_sanitize_icon_class( $settings['wpte-product-compare-icon'] ) : '';
+		$added_icon  = isset( $settings['wpte-product-compare-added-icon'] ) ? wpte_sanitize_icon_class( $settings['wpte-product-compare-added-icon'] ) : '';
 		$text        = isset( $settings['wpte-product-compare-text'] ) ? $settings['wpte-product-compare-text'] : '';
 		$added_text  = isset( $settings['wpte-product-compare-added-text'] ) ? $settings['wpte-product-compare-added-text'] : '';
 		$tooltip     = isset( $settings['wpte-product-compare-tooltip'] ) ? $settings['wpte-product-compare-tooltip'] : '';
 		$showTooltip = isset( $settings['wpte_product_layout_compare_icon_tooltip_switcher'] ) ? $settings['wpte_product_layout_compare_icon_tooltip_switcher'] : 'right';
-		// This array comming from cookie.
-		$added_product_list = isset( $_COOKIE['wpte_product_compare_id'] ) ? json_decode( wp_kses( wp_unslash( $_COOKIE['wpte_product_compare_id'] ), true ) ) : [];
+		// Ids from the compare cookie. Anything but a list of numbers counts as empty: a
+		// damaged cookie used to stop the whole page with a fatal error in in_array().
+		$added_product_list = wpte_compare_cookie_ids();
+		$product_id         = (int) $product_id;
 		// Coming from settings Style tab // Icon Position = Left, Right, Top, Bottom.
 
 		$html = '';
@@ -658,7 +678,7 @@ class Public_Render {
 				$html .= "<span class='wpte-product-tooltip wpte-tooltip-" . esc_attr( $iconPosition ) . "'>" . $this->text_render( 'wpte-product-compare-tooltip', $tooltip ) . '</span>';
 			endif;
 			$html .= '<a product_id="' . $product_id . '" compare_added_icon="' . $added_icon . '">';
-			if ( in_array( $product_id, $added_product_list ) ) {
+			if ( in_array( $product_id, $added_product_list, true ) ) {
 				$html .= $this->icon_render( 'wpte-product-compare-added-icon', $added_icon );
 			} else {
 				$html .= $this->icon_render( 'wpte-product-compare-icon', $icon );
@@ -666,7 +686,7 @@ class Public_Render {
 			$html .= '</a></div>';
 		} elseif ( $operator === 'text' ) {
 			$html .= '<div class="wpte-product-layouts-compare"><a product_id="' . $product_id . '" compare_added_text="' . $added_text . '">';
-			if ( in_array( $product_id, $added_product_list ) ) {
+			if ( in_array( $product_id, $added_product_list, true ) ) {
 				$html .= $this->text_render( 'wpte-product-compare-added-text', $added_text );
 			} else {
 				$html .= $this->text_render( 'wpte-product-compare-text', $text );
@@ -674,7 +694,7 @@ class Public_Render {
 			$html .= '</a></div>';
 		} else {
 			$html .= '<div class="wpte-product-layouts-compare"><a product_id="' . $product_id . '" compare_added_text="' . $added_text . '" compare_added_icon="' . $added_icon . '">';
-			if ( in_array( $product_id, $added_product_list ) ) {
+			if ( in_array( $product_id, $added_product_list, true ) ) {
 				$html .= $this->icon_render( 'wpte-product-compare-added-icon', $added_icon );
 				$html .= $this->text_render( 'wpte-product-compare-added-text', $added_text );
 			} else {
@@ -700,7 +720,7 @@ class Public_Render {
 	 */
 	public function wpte_product_quickview_render( $product_id, $operator = 'icon', $settings = [], $iconPosition = 'bottom' ) {
 
-		$icon        = isset( $settings['wpte-product-quickview-icon'] ) ? $settings['wpte-product-quickview-icon'] : '';
+		$icon        = isset( $settings['wpte-product-quickview-icon'] ) ? wpte_sanitize_icon_class( $settings['wpte-product-quickview-icon'] ) : '';
 		$text        = isset( $settings['wpte-product-quickview-text'] ) ? $settings['wpte-product-quickview-text'] : '';
 		$tooltip     = isset( $settings['wpte-product-quickview-tooltip'] ) ? $settings['wpte-product-quickview-tooltip'] : '';
 		$showTooltip = isset( $settings['wpte_product_layout_quickview_icon_tooltip_switcher'] ) ? $settings['wpte_product_layout_quickview_icon_tooltip_switcher'] : 'right';
@@ -739,12 +759,12 @@ class Public_Render {
 	 * @param string $iconPosition .
 	 */
 	public function wpte_product_cart_render( $product_id, $operator = 'icon', $settings = [], $iconPosition = 'bottom' ) {
-		// Icons.
-		$addCart   = isset( $settings['wpte-product-cart-icon'] ) ? $settings['wpte-product-cart-icon'] : '';
-		$addedCart = isset( $settings['wpte-product-added-cart-icon'] ) ? $settings['wpte-product-added-cart-icon'] : '';
-		$grouped   = isset( $settings['wpte-product-grouped-icon'] ) ? $settings['wpte-product-grouped-icon'] : '';
-		$external  = isset( $settings['wpte-product-external-icon'] ) ? $settings['wpte-product-external-icon'] : '';
-		$variable  = isset( $settings['wpte-product-variable-icon'] ) ? $settings['wpte-product-variable-icon'] : '';
+		// Icons: class names only, because the layout scripts read these attributes back and build HTML from them.
+		$addCart   = isset( $settings['wpte-product-cart-icon'] ) ? wpte_sanitize_icon_class( $settings['wpte-product-cart-icon'] ) : '';
+		$addedCart = isset( $settings['wpte-product-added-cart-icon'] ) ? wpte_sanitize_icon_class( $settings['wpte-product-added-cart-icon'] ) : '';
+		$grouped   = isset( $settings['wpte-product-grouped-icon'] ) ? wpte_sanitize_icon_class( $settings['wpte-product-grouped-icon'] ) : '';
+		$external  = isset( $settings['wpte-product-external-icon'] ) ? wpte_sanitize_icon_class( $settings['wpte-product-external-icon'] ) : '';
+		$variable  = isset( $settings['wpte-product-variable-icon'] ) ? wpte_sanitize_icon_class( $settings['wpte-product-variable-icon'] ) : '';
 
 		// Text.
 		$addCartText   = isset( $settings['wpte-product-cart-text'] ) ? $settings['wpte-product-cart-text'] : '';
@@ -874,6 +894,7 @@ class Public_Render {
 	 * @return mixed
 	 */
 	public function icon_render( $id, $icon ) {
+		$icon = wpte_sanitize_icon_class( $icon );
 		return "<span class='wpte-product-icon-render'>
 					<span class='$id' id='$id'>
 						<i class='$icon'></i>
@@ -1001,7 +1022,7 @@ class Public_Render {
 
 		if ( $query->have_posts() ) {
 			$found_posts = $query->found_posts;
-			$total_pages = ceil( $found_posts / absint( $args['posts_per_page'] ) );
+			$total_pages = ceil( $found_posts / max( 1, absint( $args['posts_per_page'] ) ) );
 			$range       = 3;
 			$this->new_pagination( $settings, $current_page, $total_pages, $range, $layoutid );
 		}
@@ -1091,12 +1112,13 @@ class Public_Render {
 	 */
 	public function wpte_products_load_more_render( $settings, $layoutid ) {
 
-		$args  = $this->wpte_get_woo_products( $settings ) ?? [];
-		$query = new \WP_Query( $args );
+		$args        = $this->wpte_get_woo_products( $settings ) ?? [];
+		$query       = new \WP_Query( $args );
+		$total_pages = 0;
 
 		if ( $query->have_posts() ) {
 			$found_posts = $query->found_posts;
-			$total_pages = ceil( $found_posts / absint( $args['posts_per_page'] ) );
+			$total_pages = ceil( $found_posts / max( 1, absint( $args['posts_per_page'] ) ) );
 		}
 
 		$product_number_load = isset( $settings['wpte_product_layout_product_number_load'] ) && '' !== $settings['wpte_product_layout_product_number_load'] ? $settings['wpte_product_layout_product_number_load'] : 0;

@@ -19,7 +19,7 @@ trait Advanced {
 		$this->start_controls_section(
 			'wpte_product_layout_advanced_settings',
 			[
-				'label'   => 'Advanced',
+				'label'   => __( 'Advanced', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -110,7 +110,7 @@ trait Advanced {
 		$this->start_controls_section(
 			'wpte_product_layout_pagination_global',
 			[
-				'label'   => 'Pagination',
+				'label'   => __( 'Pagination', 'product-layouts' ),
 				'showing' => true,
 				'is_pro'  => 'yes',
 			]
@@ -177,15 +177,15 @@ trait Advanced {
 				'options'     => [
 					'start'  => [
 						'title' => esc_html__( 'Left', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignleft',
+						'icon'  => __( 'dashicons dashicons-editor-alignleft', 'product-layouts' ),
 					],
 					'center' => [
 						'title' => esc_html__( 'Center', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-aligncenter',
+						'icon'  => __( 'dashicons dashicons-editor-aligncenter', 'product-layouts' ),
 					],
 					'end'    => [
 						'title' => esc_html__( 'Right', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignright',
+						'icon'  => __( 'dashicons dashicons-editor-alignright', 'product-layouts' ),
 					],
 				],
 				'selector'    => [
@@ -597,7 +597,7 @@ trait Advanced {
 			'wpte_product_pagination_prev_heading',
 			$this->style,
 			[
-				'label'     => 'Previus and Next Button',
+				'label'     => __( 'Previus and Next Button', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -747,15 +747,15 @@ trait Advanced {
 				'options'     => [
 					'start'  => [
 						'title' => esc_html__( 'Left', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignleft',
+						'icon'  => __( 'dashicons dashicons-editor-alignleft', 'product-layouts' ),
 					],
 					'center' => [
 						'title' => esc_html__( 'Center', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-aligncenter',
+						'icon'  => __( 'dashicons dashicons-editor-aligncenter', 'product-layouts' ),
 					],
 					'end'    => [
 						'title' => esc_html__( 'Right', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignright',
+						'icon'  => __( 'dashicons dashicons-editor-alignright', 'product-layouts' ),
 					],
 				],
 				'selector'    => [
@@ -1042,7 +1042,7 @@ trait Advanced {
 		$this->start_controls_section(
 			'wpte_product_layout_advanced_background',
 			[
-				'label'   => 'Background',
+				'label'   => __( 'Background', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -1066,7 +1066,7 @@ trait Advanced {
 		$this->start_controls_section(
 			'wpte_product_layout_advanced_border',
 			[
-				'label'   => 'Border',
+				'label'   => __( 'Border', 'product-layouts' ),
 				'showing' => true,
 			]
 		);

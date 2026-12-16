@@ -73,7 +73,7 @@ trait AdminTopMenu {
 				else :
 					$menu .= name_converter( $layouts ) . ' Layouts';
 				endif;
-				$menu . '   </a>
+				$menu .= '   </a>
 						</li>';
 			endif;
 			foreach ( $response['Product Layout'] as $key => $value ) {

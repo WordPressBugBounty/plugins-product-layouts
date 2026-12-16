@@ -32,7 +32,7 @@ class Layout1 extends Layout {
 		$this->start_controls_section(
 			'wpte_product_layout_settings',
 			[
-				'label'   => 'Layouts',
+				'label'   => __( 'Layouts', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -52,7 +52,7 @@ class Layout1 extends Layout {
 			'wpte_pl_tabs_settings',
 			$this->style,
 			[
-				'label'     => 'Category Settings',
+				'label'     => __( 'Category Settings', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; margin-top:10px',
 				'separator' => 'before',
@@ -76,7 +76,7 @@ class Layout1 extends Layout {
 			'wpte_product_layout_tabs_product_category',
 			$this->style,
 			[
-				'label' => 'Product Category',
+				'label' => __( 'Product Category', 'product-layouts' ),
 				'type'  => Controls::CATEGORIES,
 			]
 		);
@@ -104,7 +104,7 @@ class Layout1 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-tab-style-1-body',
 			[
-				'label'   => 'Tab Style Settings',
+				'label'   => __( 'Tab Style Settings', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -120,15 +120,15 @@ class Layout1 extends Layout {
 				'options'     => [
 					'start'  => [
 						'title' => __( 'Left', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignleft',
+						'icon'  => __( 'dashicons dashicons-editor-alignleft', 'product-layouts' ),
 					],
 					'center' => [
 						'title' => __( 'Center', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-aligncenter',
+						'icon'  => __( 'dashicons dashicons-editor-aligncenter', 'product-layouts' ),
 					],
 					'end'    => [
 						'title' => __( 'Right', 'product-layouts' ),
-						'icon'  => 'dashicons dashicons-editor-alignright',
+						'icon'  => __( 'dashicons dashicons-editor-alignright', 'product-layouts' ),
 					],
 				],
 				'selector'    => [

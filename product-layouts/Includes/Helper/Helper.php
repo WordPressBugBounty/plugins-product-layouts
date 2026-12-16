@@ -177,8 +177,8 @@ trait Helper {
 	public function start_controls_tabs( $id, array $arg = [] ) {
 		$defualt   = [
 			'options' => [
-				'normal' => 'Normal',
-				'hover'  => 'Hover',
+				'normal' => __( 'Normal', 'product-layouts' ),
+				'hover'  => __( 'Hover', 'product-layouts' ),
 			],
 		];
 		$arg       = array_merge( $defualt, $arg );
@@ -428,7 +428,7 @@ trait Helper {
 
 		$defualt = [
 			'type'          => 'text',
-			'label'         => 'Input Text',
+			'label'         => __( 'Input Text', 'product-layouts' ),
 			'default'       => '',
 			'label_on'      => __( 'Yes', 'product-layouts' ),
 			'label_off'     => __( 'No', 'product-layouts' ),
@@ -465,11 +465,12 @@ trait Helper {
 		$func = $arg['type'] . '_admin_control';
 		$this->$func( $id, $data, $arg );
 
-		printf( array_key_exists( 'description', $arg ) ? '<div class="wpte-product-form-control-description">' . esc_html( $arg['description'] ) . '</div>' : '' );
-		printf( '</div></div> ' );
+		// echo, not printf: a "%" in a description or condition is not a format directive.
+		echo array_key_exists( 'description', $arg ) ? '<div class="wpte-product-form-control-description">' . esc_html( $arg['description'] ) . '</div>' : '';
+		echo '</div></div> ';
 
 		if ( array_key_exists( 'separator', $arg ) && $arg['separator'] === 'after' ) {
-			printf( "<div class='wpte_product_layout_after_separator' " . wp_kses( (string) $condition, wpte_plugins_allowed_condition() ) . '></div>' );
+			echo "<div class='wpte_product_layout_after_separator' " . wp_kses( (string) $condition, wpte_plugins_allowed_condition() ) . '></div>';
 		}
 	}
 
@@ -484,7 +485,7 @@ trait Helper {
 	public function add_group_control( $id, array $data = [], array $arg = [] ) {
 		$defualt = [
 			'type'              => 'text',
-			'label'             => 'Input Text',
+			'label'             => __( 'Input Text', 'product-layouts' ),
 			'css'               => '',
 			'description'       => '',
 			'simpledescription' => '',
@@ -595,7 +596,7 @@ trait Helper {
 	 */
 	public function parent_categories_admin_control( $id, $data = [], $arg = [] ) {
 
-		$saved_cat = isset( $data[ $id ] ) ? $data[ $id ] : [];
+		$saved_cat = isset( $data[ $id ] ) ? (array) $data[ $id ] : [];
 		$Categories = get_terms(
 			[
 				'taxonomy' => 'product_cat',
@@ -624,7 +625,7 @@ trait Helper {
 	 */
 	public function categories_admin_control( $id, $data = [], $arg = [] ) {
 
-		$saved_cat = isset( $data[ $id ] ) ? $data[ $id ] : [];
+		$saved_cat = isset( $data[ $id ] ) ? (array) $data[ $id ] : [];
 		$Categories = get_terms( [ 'taxonomy' => 'product_cat' ] );
 		?>
 		<select class="wpte-product-category-list" name="<?php echo esc_attr( $id ); ?>[]" id="wpte-product-<?php echo esc_attr( $id ); ?>" multiple="multiple">
@@ -648,7 +649,7 @@ trait Helper {
 	 */
 	public function sub_categories_admin_control( $id, $data = [], $arg = [] ) {
 
-		$saved_cat = isset( $data[ $id ] ) ? $data[ $id ] : [];
+		$saved_cat = isset( $data[ $id ] ) ? (array) $data[ $id ] : [];
 
 		$top_categories = get_terms(
 			[
@@ -704,7 +705,7 @@ trait Helper {
 	 */
 	public function producttype_admin_control( $id, $data = [], $arg = [] ) {
 
-		$saved_cat = isset( $data[ $id ] ) ? $data[ $id ] : [];
+		$saved_cat = isset( $data[ $id ] ) ? (array) $data[ $id ] : [];
 		$Categories = get_terms( [ 'taxonomy' => 'product_type' ] );
 		?>
 		<select class="wpte-product-category-list" name="<?php echo esc_attr( $id ); ?>[]" id="wpte-product-<?php echo esc_attr( $id ); ?>" multiple="multiple">
@@ -774,7 +775,7 @@ trait Helper {
 			endif;
 		endif;
 
-		$unitvalue = array_key_exists( $id . '-choices', $styleData ) ? 'unit="' . $styleData[ $id . '-choices' ] . '"' : '';
+		$unitvalue = array_key_exists( $id . '-choices', $styleData ) && is_scalar( $styleData[ $id . '-choices' ] ) ? 'unit="' . esc_attr( $styleData[ $id . '-choices' ] ) . '"' : '';
 		$custom    = array_key_exists( 'custom', $arg ) ? $arg['custom'] : '';
 
 		printf(
@@ -813,7 +814,7 @@ trait Helper {
 		];
 
 		$products = new \WP_Query( $args );
-		$saved_cat = isset( $data[ $id ] ) ? $data[ $id ] : [];
+		$saved_cat = isset( $data[ $id ] ) ? (array) $data[ $id ] : [];
 		?>
 		<select class="wpte-product-category-list" name="<?php echo esc_attr( $id ); ?>[]" id="wpte-product-<?php echo esc_attr( $id ); ?>" multiple="multiple">
 			<?php
@@ -844,7 +845,7 @@ trait Helper {
 			'wpte_product_layout_cart_icon_heading',
 			$this->style,
 			[
-				'label' => 'Cart',
+				'label' => __( 'Cart', 'product-layouts' ),
 				'type'  => Controls::HEADING,
 				'css'   => 'padding-top:10px; padding-bottom:10px',
 			]
@@ -940,7 +941,7 @@ trait Helper {
 				'wpte_product_layout_cart_tooltip_heading',
 				$this->style,
 				[
-					'label'     => 'Tooltip',
+					'label'     => __( 'Tooltip', 'product-layouts' ),
 					'type'      => Controls::HEADING,
 					'css'       => 'margin-top:5px; padding-top:10px; padding-bottom:10px',
 					'condition' => [
@@ -1218,7 +1219,7 @@ trait Helper {
 				echo '</div>';
 			endif;
 		endif;
-		$unitvalue = array_key_exists( $id . '-choices', $data ) ? 'unit="' . $data[ $id . '-choices' ] . '"' : '';
+		$unitvalue = array_key_exists( $id . '-choices', $data ) && is_scalar( $data[ $id . '-choices' ] ) ? 'unit="' . esc_attr( $data[ $id . '-choices' ] ) . '"' : '';
 
 		printf(
 			'<div class="wpte-product-form-control-input-wrapper">
@@ -2426,11 +2427,11 @@ trait Helper {
 				'options'   => [
 					''      => [
 						'title' => __( 'Outline', 'product-layouts' ),
-						'icon'  => 'fa fa-align-left',
+						'icon'  => __( 'fa fa-align-left', 'product-layouts' ),
 					],
 					'inset' => [
 						'title' => __( 'Inset', 'product-layouts' ),
-						'icon'  => 'fa fa-align-center',
+						'icon'  => __( 'fa fa-align-center', 'product-layouts' ),
 					],
 				],
 				'condition' => [ $id . '-shadow' => 'yes' ],

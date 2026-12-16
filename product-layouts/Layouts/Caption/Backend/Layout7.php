@@ -33,7 +33,7 @@ class Layout7 extends Layout {
 		$this->start_controls_section(
 			'wpte_product_layout_settings',
 			[
-				'label'   => 'Layouts',
+				'label'   => __( 'Layouts', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -44,7 +44,7 @@ class Layout7 extends Layout {
 			'status',
 			$this->style,
 			[
-				'label' => 'All Premium',
+				'label' => __( 'All Premium', 'product-layouts' ),
 				'type'  => Controls::HIDDEN,
 				'value' => 'p',
 			]
@@ -54,7 +54,7 @@ class Layout7 extends Layout {
 			'wpte_product_layout_effect_heading',
 			$this->style,
 			[
-				'label'     => 'Effects',
+				'label'     => __( 'Effects', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -70,10 +70,10 @@ class Layout7 extends Layout {
 				// 'multiple' => true,
 				'default' => 'horizontal',
 				'options' => [
-					'up'    => 'Cube Up',
-					'down'  => 'Cube Down',
-					'left'  => 'Cube Left',
-					'right' => 'Cube Right',
+					'up'    => __( 'Cube Up', 'product-layouts' ),
+					'down'  => __( 'Cube Down', 'product-layouts' ),
+					'left'  => __( 'Cube Left', 'product-layouts' ),
+					'right' => __( 'Cube Right', 'product-layouts' ),
 				],
 			]
 		);

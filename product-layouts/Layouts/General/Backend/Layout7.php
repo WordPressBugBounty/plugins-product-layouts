@@ -39,7 +39,7 @@ class Layout7 extends Layout {
 			'status',
 			$this->style,
 			[
-				'label' => 'All Premium',
+				'label' => __( 'All Premium', 'product-layouts' ),
 				'type'  => Controls::HIDDEN,
 				'value' => 'p',
 			]
@@ -49,7 +49,7 @@ class Layout7 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-general-style-7-icons',
 			[
-				'label'   => 'Cart Icon Setting',
+				'label'   => __( 'Cart Icon Setting', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -76,7 +76,7 @@ class Layout7 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-general-style-7-wishlist-icons',
 			[
-				'label'   => 'Wish List',
+				'label'   => __( 'Wish List', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -119,7 +119,7 @@ class Layout7 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-general-style-7-quickview-icons-title',
 			[
-				'label'   => 'Quick View',
+				'label'   => __( 'Quick View', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -146,7 +146,7 @@ class Layout7 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-general-style-7-compare-icons-title',
 			[
-				'label'   => 'Product Compare',
+				'label'   => __( 'Product Compare', 'product-layouts' ),
 				'showing' => true,
 			]
 		);

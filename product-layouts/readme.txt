@@ -3,9 +3,9 @@
 Contributors: oxilab, richardmallick
 Tags: product showcase, product list, product table, product gallery, product grid
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.6
+Stable tag: 1.4.7
 License: GPLv2 or later
 License URI: [http://www.gnu.org/licenses/gpl-2.0.html](http://www.gnu.org/licenses/gpl-2.0.html)
 
@@ -134,6 +134,40 @@ Yes, export JSON from Shortcode List and import it from the Import page.
 10. Show your own layout and filter on WooCommerce category pages (Pro).
 
 == Changelog ==
+
+= 1.4.7 =
+* New: **Flipbox excerpt**: a "Product Excerpt" setting in the Flipbox editor sets how many words of the description show on the back of the card. It was fixed at 5 words.
+* New: **Oxilab Bundle**: an Oxilab Bundle license now activates Product Layouts Pro, the bundle purchase and its invoice are listed under Account, Payments, and Change license opens with this site's license selected.
+* Update: The compare cookie is read without a PHP function that PHP 8.1 marked as deprecated.
+* Update: The editor keeps one preview rule per setting instead of adding a rule on every slider move, so long editing sessions stay fast.
+* Update: Every label, section name and option text in the layout editor can now be translated (361 strings were plain English).
+* Update: New Carousel layouts start with 2 slides on tablets and 1 on phones instead of 4 on every device. Saved carousels keep their values.
+* Security: Settings from an imported layout file are now stored the same way as settings saved in the editor, so a crafted file can no longer add attributes to the editor's controls. Files with broken settings are refused.
+* Security: Icon names in layouts are kept to plain class names, and the storefront script no longer builds HTML from icon names and button texts.
+* Security: The product filter only accepts its own price ranges, whole-number ratings and real product attributes from visitors. Anything else is ignored instead of causing PHP warnings.
+* Security: Admin requests without the right permission or with an expired nonce are now refused with a clear error, so the pages report a failed action instead of a false success.
+* Security: Layouts and the Compare table no longer show the description of a password-protected product until the visitor enters its password, the same as the product page.
+* Fix: A page no longer breaks when a Carousel or Product Tabs layout points to a layout that was deleted, or when a layout's saved settings are damaged. The layout is left out instead.
+* Fix: A damaged compare cookie no longer causes a critical error on pages that show a layout with the Compare icon.
+* Fix: Quick View add to cart, the product filter, pagination and "Load more" no longer cause a critical error on malformed requests.
+* Fix: Saving or previewing a layout that was deleted in another tab now answers with a clear error, and opening a deleted layout shows "This layout no longer exists."
+* Fix: Creating a layout that could not be saved now reports the error instead of opening an empty editor.
+* Fix: The "Hide Empty" switch in the Attribute, Tag and Brand filters now shows empty terms when set to No.
+* Fix: The Product List "Product Excerpt" setting is now applied. The description was always cut at 10 words.
+* Fix: New layouts made from the "Show Per Page" filter design now start linked to a layout and with the dropdown preset.
+* Fix: The Quantity Styles section in the Product Table editor now follows the "Show Quantity" switch instead of the button switch.
+* Fix: The plugin header on the layout type pages had an unclosed link.
+* Fix: Activation no longer fails with "Call to undefined function fs_dynamic_init()" when another plugin loads a stripped copy of the Freemius SDK.
+* Fix: In the layout editor, icon pickers, text and tooltip fields and the font family now update the live preview as you change them. They used to update only after Save and Reload.
+* Fix: Tablet and mobile values in the editor now show only in the tablet and mobile preview. A tablet size used to apply to the desktop preview too.
+* Fix: A size slider without a chosen unit no longer shows "undefined" in the preview, and pressing a unit button (px, em, %) refreshes the preview at once.
+* Fix: Choosing "Default" or "None" in a style select, clearing a colour, or switching a shadow off now removes that style from the preview instead of leaving the old value until Reload.
+* Fix: The Caption layout editor no longer throws a JavaScript error on every change when the TI WooCommerce Wishlist plugin is not installed.
+* Fix: Tablet and mobile column settings and the Carousel slide counts now switch at the same screen widths as the editor preview and the per-device styles: phones up to 668px, tablets 669px to 993px. Before, screens between 769px and 993px (most iPads held upright) showed the desktop columns, and screens between 576px and 668px showed the tablet columns, so the store did not match the preview.
+* Fix: In the layout editor, a list such as Order By or Filter By no longer picks an option by itself when you click it in a scrolled settings column. The list opened over its own box, so the click that opened it also chose an option.
+* Fix: The Select Layout list of the Product Layouts block now starts with a plain "Select Layout" choice instead of one wrapped in dashes.
+* Fix: The Edit Layout button of the Elementor widget now opens the chosen layout in the layout editor. It opened the Elementor editor again in a new tab.
+* Fix: The "Above $70" choice of the Filter by Price Range filter now shows the products that cost more than 70. It showed "No product found!".
 
 = 1.4.6 =
 * Security: Quick View no longer shows draft, pending, scheduled, private or password-protected products to visitors who are not allowed to see them. Published products work as before.

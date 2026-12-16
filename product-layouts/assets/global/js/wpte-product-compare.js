@@ -19,11 +19,16 @@
           return;
         }
         if ( response.data.data ) {
-          var icon = (typeof(This.attr('compare_added_icon')) != "undefined" && This.attr('compare_added_icon') !== null) ? `<i class="${This.attr('compare_added_icon')}"></i>` : '',
-            ctext = (typeof(This.attr('compare_added_text')) != "undefined" && This.attr('compare_added_text') !== null) ? This.attr('compare_added_text') : '';
+          // The icon class and the text come from attributes: added as a class name and as text, never parsed as HTML.
+          var iconClass = This.attr('compare_added_icon') || '',
+            ctext = This.attr('compare_added_text') || '';
           $('.wpte-popup-display').addClass('wpte-popup-display-block');
           $('.wpte-popup-display-block').append(response.data.data);
-          This.html( icon + ctext );
+          This.empty();
+          if ( iconClass ) {
+            This.append( $('<i>').attr('class', iconClass) );
+          }
+          This.append( document.createTextNode( ctext ) );
           This.removeClass('loading');
         } else if ( response.data.iderror ) {
           console.log( response.data.iderror );

@@ -38,7 +38,7 @@ class Layout2 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-call-to-action-style-2-icons',
 			[
-				'label'   => 'Cart Setting',
+				'label'   => __( 'Cart Setting', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -65,7 +65,7 @@ class Layout2 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-call-to-action-style-2-wishlist-icons',
 			[
-				'label'   => 'Wish List',
+				'label'   => __( 'Wish List', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -108,7 +108,7 @@ class Layout2 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-call-to-action-style-2-quickview-icons-title',
 			[
-				'label'   => 'Quick View',
+				'label'   => __( 'Quick View', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -135,7 +135,7 @@ class Layout2 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-call-to-action-style-2-compare-icons-title',
 			[
-				'label'   => 'Product Compare',
+				'label'   => __( 'Product Compare', 'product-layouts' ),
 				'showing' => true,
 			]
 		);

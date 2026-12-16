@@ -33,7 +33,7 @@ class Layout3 extends Layout {
 		$this->start_controls_section(
 			'wpte_product_layout_settings',
 			[
-				'label'   => 'Layouts',
+				'label'   => __( 'Layouts', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -44,7 +44,7 @@ class Layout3 extends Layout {
 			'status',
 			$this->style,
 			[
-				'label' => 'All Premium',
+				'label' => __( 'All Premium', 'product-layouts' ),
 				'type'  => Controls::HIDDEN,
 				'value' => 'p',
 			]
@@ -54,7 +54,7 @@ class Layout3 extends Layout {
 			'wpte_product_layout_effect_heading',
 			$this->style,
 			[
-				'label'     => 'Effects',
+				'label'     => __( 'Effects', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -70,12 +70,12 @@ class Layout3 extends Layout {
 				// 'multiple' => true,
 				'default' => 'open-horizontal',
 				'options' => [
-					'open-horizontal' => 'Book Horizontal',
-					'open-vertical'   => 'Book Vertical',
-					'open-up'         => 'Book Open Up',
-					'open-down'       => 'Book Open Down',
-					'open-left'       => 'Book Open Left',
-					'open-right'      => 'Book Open Right',
+					'open-horizontal' => __( 'Book Horizontal', 'product-layouts' ),
+					'open-vertical'   => __( 'Book Vertical', 'product-layouts' ),
+					'open-up'         => __( 'Book Open Up', 'product-layouts' ),
+					'open-down'       => __( 'Book Open Down', 'product-layouts' ),
+					'open-left'       => __( 'Book Open Left', 'product-layouts' ),
+					'open-right'      => __( 'Book Open Right', 'product-layouts' ),
 				],
 			]
 		);

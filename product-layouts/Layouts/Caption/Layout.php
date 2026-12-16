@@ -163,7 +163,7 @@ class Layout extends AdminRender {
 			'wpte_product_layout_header',
 			$this->style,
 			[
-				'label'     => 'Hide & Show',
+				'label'     => __( 'Hide & Show', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -272,7 +272,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_product_settings',
 			[
-				'label'   => 'Product Query',
+				'label'   => __( 'Product Query', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -294,7 +294,7 @@ class Layout extends AdminRender {
 			'wpte_product_layout_product_category',
 			$this->style,
 			[
-				'label' => 'Product Category',
+				'label' => __( 'Product Category', 'product-layouts' ),
 				'type'  => Controls::CATEGORIES,
 			]
 		);
@@ -303,7 +303,7 @@ class Layout extends AdminRender {
 			'wpte_product_layout_product_type',
 			$this->style,
 			[
-				'label' => 'Product Type',
+				'label' => __( 'Product Type', 'product-layouts' ),
 				'type'  => Controls::PRODUCTTYPE,
 			]
 		);
@@ -312,7 +312,7 @@ class Layout extends AdminRender {
 			'wpte_product_layout_include_product',
 			$this->style,
 			[
-				'label' => 'Include Products',
+				'label' => __( 'Include Products', 'product-layouts' ),
 				'type'  => Controls::PRODUCT,
 			]
 		);
@@ -321,7 +321,7 @@ class Layout extends AdminRender {
 			'wpte_product_layout_exclude_product',
 			$this->style,
 			[
-				'label' => 'Exclude Products',
+				'label' => __( 'Exclude Products', 'product-layouts' ),
 				'type'  => Controls::PRODUCT,
 			]
 		);
@@ -352,8 +352,8 @@ class Layout extends AdminRender {
 				'type'    => Controls::SELECT,
 				'loader'  => true,
 				'options' => [
-					'asc'  => 'Ascending',
-					'desc' => 'Descending',
+					'asc'  => __( 'Ascending', 'product-layouts' ),
+					'desc' => __( 'Descending', 'product-layouts' ),
 				],
 				'default' => 'desc',
 			]
@@ -382,7 +382,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-caption-style-button',
 			[
-				'label'   => 'Button Setting',
+				'label'   => __( 'Button Setting', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -413,7 +413,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-caption-wishlist-icons',
 			[
-				'label'     => 'Wish List',
+				'label'     => __( 'Wish List', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [
 					'wpte_general_products_show_icons' => 'yes',
@@ -436,6 +436,12 @@ class Layout extends AdminRender {
 					'description' => '',
 				]
 			);
+			// The Wishlist Icon and Tooltip style sections are shown on the "Show Wishlist" and
+			// "Show Tooltip" switches, which only exist with the wishlist plugin. Without it, these
+			// empty stand-ins keep those conditions false instead of a JavaScript error on every
+			// change in the editor.
+			echo '<input type="hidden" name="wpte_product_layout_wishlist_icon_switcher" value="">';
+			echo '<input type="hidden" name="wpte_product_layout_wishlist_icon_tooltip_switcher" value="">';
 		} else {
 			$this->add_group_control(
 				'wpte-product-caption-wishlist-icon',
@@ -462,7 +468,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-caption-style-body',
 			[
-				'label'   => 'Product Body',
+				'label'   => __( 'Product Body', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -557,7 +563,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-caption-style-image',
 			[
-				'label'   => 'Image Styles',
+				'label'   => __( 'Image Styles', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -583,7 +589,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-caption-style-icon',
 			[
-				'label'     => 'Wishlist Icon',
+				'label'     => __( 'Wishlist Icon', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [
 					'wpte_general_products_show_icons' => 'yes',
@@ -665,7 +671,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-caption-style-tooltip',
 			[
-				'label'     => 'Tooltip Styles',
+				'label'     => __( 'Tooltip Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [
 					'wpte_general_products_show_icons' => 'yes',
@@ -820,7 +826,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-caption-style-category',
 			[
-				'label'     => 'Category Styles',
+				'label'     => __( 'Category Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_caption_products_show_cat' => 'yes' ],
 			]
@@ -909,7 +915,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_product_layout_caption_style_title',
 			[
-				'label'     => 'Title Styles',
+				'label'     => __( 'Title Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_caption_products_show_title' => 'yes' ],
 			]
@@ -1000,7 +1006,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_product_layout_caption_style_desc',
 			[
-				'label'     => 'Description Styles',
+				'label'     => __( 'Description Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_caption_products_show_desc' => 'yes' ],
 			]
@@ -1091,7 +1097,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_product_layout_caption_style_rating',
 			[
-				'label'     => 'Rating Styles',
+				'label'     => __( 'Rating Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_caption_products_show_rating' => 'yes' ],
 			]
@@ -1191,7 +1197,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte_product_layout_caption_style_price',
 			[
-				'label'     => 'Price Styles',
+				'label'     => __( 'Price Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_caption_products_show_price' => 'yes' ],
 			]
@@ -1268,7 +1274,7 @@ class Layout extends AdminRender {
 		$this->start_controls_section(
 			'wpte-product-caption-button',
 			[
-				'label'     => 'Button Styles',
+				'label'     => __( 'Button Styles', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [ 'wpte_caption_products_show_button' => 'yes' ],
 			]

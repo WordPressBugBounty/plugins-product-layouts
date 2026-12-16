@@ -218,7 +218,8 @@ class Compare {
 				'label'  => __( 'Description', 'product-layouts' ),
 				'always' => true,
 				'value'  => function ( $product ) {
-					$description = $product->get_short_description();
+					// Nothing for a password-protected product whose password has not been entered, as on the product page.
+					$description = post_password_required( $product->get_id() ) ? '' : $product->get_short_description();
 
 					return $description ? $description : self::EMPTY_VALUE;
 				},

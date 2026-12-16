@@ -42,7 +42,7 @@ class Layout1 extends Public_Render {
 		$show_price       = isset( $settings['wpte_flipbox_products_show_price'] ) ? $settings['wpte_flipbox_products_show_price'] : '';
 		$show_button      = isset( $settings['wpte_flipbox_products_show_button'] ) ? $settings['wpte_flipbox_products_show_button'] : '';
 		$image_size       = isset( $settings['wpte_product_layout_flipbox_style_image_size'] ) ? $settings['wpte_product_layout_flipbox_style_image_size'] : '';
-		$product_excerpt  = isset( $settings['wpte_product_layout_table_style_excerpt'] ) ? $settings['wpte_product_layout_table_style_excerpt'] : 5;
+		$product_excerpt  = isset( $settings['wpte_product_layout_flipbox_excerpt'] ) && '' !== $settings['wpte_product_layout_flipbox_excerpt'] ? (int) $settings['wpte_product_layout_flipbox_excerpt'] : 5;
 		$effect           = isset( $settings['wpte_product_layout_flipbox_style_1_effect'] ) ? $settings['wpte_product_layout_flipbox_style_1_effect'] : '';
 
 		$query = new \WP_Query( $args );
@@ -100,12 +100,7 @@ class Layout1 extends Public_Render {
 									<?php endif; if ( $show_description ) : ?>
 									<div class="wpte-product-content">
 										<?php
-										$sammary = '';
-										if ( $product->get_short_description() ) {
-											$sammary = wpte_single_product_summary( $product->get_short_description(), $product_excerpt );
-										} else {
-											$sammary = wpte_single_product_summary( $product->get_description(), $product_excerpt );
-										}
+										$sammary = wpte_product_summary( $product, $product_excerpt );
 										echo wp_kses( $sammary, true );
 										?>
 									</div>

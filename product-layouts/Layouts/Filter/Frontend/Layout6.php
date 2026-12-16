@@ -40,7 +40,7 @@ class Layout6 extends Public_Render {
 		$is_title          = isset( $settings['wpte_filters_title_show'] ) && $settings['wpte_filters_title_show'] ? $settings['wpte_filters_title_show'] : '';
 		$custom_title      = isset( $settings['wpte_filters_custom_title'] ) && $settings['wpte_filters_custom_title'] ? $settings['wpte_filters_custom_title'] : '';
 		$custom_title_text = isset( $settings['wpte_filters_custom_title_text'] ) && $settings['wpte_filters_custom_title_text'] ? $settings['wpte_filters_custom_title_text'] : '';
-		$hide_empty        = isset( $settings['wpte_f_hide_empty'] ) && $settings['wpte_f_hide_empty'] ? true : false;
+		$hide_empty        = isset( $settings['wpte_f_hide_empty'] ) && 'yes' === $settings['wpte_f_hide_empty'];
 
 		$attribute_terms = get_terms(
             [
@@ -120,9 +120,11 @@ class Layout6 extends Public_Render {
 										
 										<?php
 										foreach ( $attribute_terms as $index => $attribute_term ) {
-											// Generate inline style block for this color
-											$bd_color = $attribute_term->name ? $attribute_term->name : '#ddd';
-											$styles = "
+											// Generate inline style block for this color. The term name is written
+											// into CSS, so only the characters a color value can hold are kept.
+											$bd_color = $attribute_term->name ? preg_replace( '/[^A-Za-z0-9#(),.% -]/', '', $attribute_term->name ) : '#ddd';
+											$index    = (int) $index;
+											$styles   = "
 												.wpte-check-color-attr-$index:before {
 													background-color: $bd_color !important;
 												}

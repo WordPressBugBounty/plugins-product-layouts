@@ -33,7 +33,7 @@ class Layout1 extends Layout {
 		$this->start_controls_section(
 			'wpte_product_layout_settings',
 			[
-				'label'   => 'Layouts',
+				'label'   => __( 'Layouts', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -44,7 +44,7 @@ class Layout1 extends Layout {
 			'wpte_product_layout_header',
 			$this->style,
 			[
-				'label' => 'Hide & Show',
+				'label' => __( 'Hide & Show', 'product-layouts' ),
 				'type'  => Controls::HEADING,
 				'css'   => 'padding-top:10px; padding-bottom:10px',
 			]
@@ -139,7 +139,7 @@ class Layout1 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-list-style-1-product-description',
 			[
-				'label'     => 'Product Description',
+				'label'     => __( 'Product Description', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [
 					'wpte_list_products_show_description' => 'yes',
@@ -168,7 +168,7 @@ class Layout1 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-list-style-1-icons',
 			[
-				'label'     => 'Button Setting',
+				'label'     => __( 'Button Setting', 'product-layouts' ),
 				'showing'   => true,
 				'condition' => [
 					'wpte_general_products_show_icons' => 'yes',

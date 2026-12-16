@@ -47,16 +47,27 @@ class Plugin_Page {
 		if ( ! empty( $layouts ) && ! empty( $styleid ) ) :
 			$style = $wpdb->get_row( $wpdb->prepare( 'SELECT style_name FROM ' . $wpdb->prefix . 'wpte_product_layout_style WHERE id = %d ', $styleid ), ARRAY_A );
 
-			$name = explode( '-', $style['style_name'] );
+			// A deleted layout id: a plain message instead of a page full of warnings.
+			if ( ! $style ) :
+				wp_die(
+					esc_html__( 'This layout no longer exists.', 'product-layouts' ),
+					'',
+					[
+						'response'  => 404,
+						'back_link' => true,
+					]
+				);
+			endif;
+
+			$name = explode( '-', (string) $style['style_name'] );
 
 			if ( $layouts !== ucfirst( $name[0] ) ) :
-				$url = admin_url( "admin.php?page=product-layouts&layouts=$name[0]&styleid=$styleid" );
-				echo esc_url( $url );
+				$url = admin_url( 'admin.php?page=product-layouts&layouts=' . rawurlencode( $name[0] ) . '&styleid=' . (int) $styleid );
 				echo '<script type="text/javascript"> document.location.href="' . esc_url( $url ) . '"; </script>';
 				exit;
 			endif;
-			$cls = '\WPTE_PRODUCT_LAYOUT\Layouts\\' . $layouts . '\Backend\\Layout' . $name[1];
-			if ( class_exists( $cls ) ) :
+			$cls = isset( $name[1] ) ? '\WPTE_PRODUCT_LAYOUT\Layouts\\' . $layouts . '\Backend\\Layout' . $name[1] : '';
+			if ( $cls && class_exists( $cls ) ) :
 				new $cls();
 			endif;
 		elseif ( ! empty( $layouts ) ) :

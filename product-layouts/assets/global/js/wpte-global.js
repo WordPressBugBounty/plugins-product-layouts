@@ -1,5 +1,14 @@
 ;(function ($) {
 
+    // Icon class names and button texts come from element attributes. They are
+    // placed in the page as a class name and as text, never parsed as HTML.
+    function wpteIcon(cls) {
+        return $('<i>').attr('class', String(cls || ''));
+    }
+    function wpteText(cls, text) {
+        return $('<span>').attr('class', cls).text(String(text || ''));
+    }
+
     $('.wpte-product-add-cart-icon').each(function () {
         // Cart Icons
 
@@ -10,14 +19,14 @@
             external_icon = $('#' + icon_id).attr('external_icon'),
             variable_icon = $('#' + icon_id).attr('variable_icon');
 
-        $("#" + icon_id + " .ajax_add_to_cart").html(`<i class='${cart_icon}'></i>`);
-        $("#" + icon_id + " .product_type_simple").html(`<i class='${cart_icon}'></i>`);
-        $("#" + icon_id + " .product_type_grouped").html(`<i class='${groupde_icon}'></i>`);
-        $("#" + icon_id + " .product_type_external").html(`<i class='${external_icon}'></i>`);
-        $("#" + icon_id + " .product_type_variable").html(`<i class='${variable_icon}'></i>`);
+        $("#" + icon_id + " .ajax_add_to_cart").empty().append(wpteIcon(cart_icon));
+        $("#" + icon_id + " .product_type_simple").empty().append(wpteIcon(cart_icon));
+        $("#" + icon_id + " .product_type_grouped").empty().append(wpteIcon(groupde_icon));
+        $("#" + icon_id + " .product_type_external").empty().append(wpteIcon(external_icon));
+        $("#" + icon_id + " .product_type_variable").empty().append(wpteIcon(variable_icon));
 
         $( document.body ).on( 'wc_cart_button_updated', function(){
-            $("#" + icon_id + " .added_to_cart").html(`<i class='${view_cart}'></i>`);
+            $("#" + icon_id + " .added_to_cart").empty().append(wpteIcon(view_cart));
             $("#" + icon_id + " .added_to_cart").parent().siblings('.wpte-product-tooltip').text('View Cart');
         });
         
@@ -31,14 +40,14 @@
             external_text = $('#' + text_id).attr('external_text'),
             variable_text = $('#' + text_id).attr('variable_text');
 
-        $("#" + text_id + " .ajax_add_to_cart").html(`${cart_text}`);
-        $("#" + text_id + " .product_type_simple").html(`${cart_text}`);
-        $("#" + text_id + " .product_type_grouped").html(`${groupde_text}`);
-        $("#" + text_id + " .product_type_external").html(`${external_text}`);
-        $("#" + text_id + " .product_type_variable").html(`${variable_text}`);
+        $("#" + text_id + " .ajax_add_to_cart").text(String(cart_text || ''));
+        $("#" + text_id + " .product_type_simple").text(String(cart_text || ''));
+        $("#" + text_id + " .product_type_grouped").text(String(groupde_text || ''));
+        $("#" + text_id + " .product_type_external").text(String(external_text || ''));
+        $("#" + text_id + " .product_type_variable").text(String(variable_text || ''));
 
         $( document.body ).on( 'wc_cart_button_updated', function(){
-            $("#" + text_id + " .added_to_cart").html(`${view_cart_text}`);
+            $("#" + text_id + " .added_to_cart").text(String(view_cart_text || ''));
             $("#" + text_id + " .added_to_cart").parent().siblings('.wpte-product-tooltip').text('View Cart');
         });
 
@@ -57,14 +66,14 @@
             external_text = $('#' + icon_text_id).attr('external_text'),
             variable_text = $('#' + icon_text_id).attr('variable_text');
 
-        $("#" + icon_text_id + " .ajax_add_to_cart").html(`<i class='${cart_icon}'></i><span class='wpte-cart-text'>${cart_text}</span>`);
-        $("#" + icon_text_id + " .product_type_simple").html(`<i class='${cart_icon}'></i><span class='wpte-cart-text'>${cart_text}</span>`);
-        $("#" + icon_text_id + " .product_type_grouped").html(`<i class='${groupde_icon}'></i><span class='wpte-groupde-text'>${groupde_text}</span>`);
-        $("#" + icon_text_id + " .product_type_external").html(`<i class='${external_icon}'></i><span class='wpte-external-text'>${external_text}</span>`);
-        $("#" + icon_text_id + " .product_type_variable").html(`<i class='${variable_icon}'></i><span class='wpte-variable-text'>${variable_text}</span>`);
+        $("#" + icon_text_id + " .ajax_add_to_cart").empty().append(wpteIcon(cart_icon), wpteText('wpte-cart-text', cart_text));
+        $("#" + icon_text_id + " .product_type_simple").empty().append(wpteIcon(cart_icon), wpteText('wpte-cart-text', cart_text));
+        $("#" + icon_text_id + " .product_type_grouped").empty().append(wpteIcon(groupde_icon), wpteText('wpte-groupde-text', groupde_text));
+        $("#" + icon_text_id + " .product_type_external").empty().append(wpteIcon(external_icon), wpteText('wpte-external-text', external_text));
+        $("#" + icon_text_id + " .product_type_variable").empty().append(wpteIcon(variable_icon), wpteText('wpte-variable-text', variable_text));
 
         $( document.body ).on( 'wc_cart_button_updated', function(){
-            $("#" + icon_text_id + " .added_to_cart").html(`<i class='${view_cart}'></i><span class='wpte-view-cart-text'>${view_cart_text}</span>`);
+            $("#" + icon_text_id + " .added_to_cart").empty().append(wpteIcon(view_cart), wpteText('wpte-view-cart-text', view_cart_text));
             $("#" + icon_text_id + " .added_to_cart").parent().siblings('.wpte-product-tooltip').text('View Cart');
         });
 
@@ -86,21 +95,21 @@
     $(document).on('click', '.tinvwl_add_to_wishlist_button', function(){
 
         var This = this,
-            addedCart = (typeof( $(This).attr('addedicon')) != "undefined" && $(This).attr('addedicon') !== null) ? `<i class="${$(This).attr('addedicon')}"></i>` : '',
+            addedCart = (typeof( $(This).attr('addedicon')) != "undefined" && $(This).attr('addedicon') !== null) ? $(This).attr('addedicon') : '',
             addedText = (typeof( $(This).attr('addedtext')) != "undefined" && $(This).attr('addedtext') !== null) ? $(This).attr('addedtext') : '',
             id = $(This).attr('id');
 
         $(document).ajaxComplete(function () {
             $(This).removeClass('inited-add-wishlist');
             if ( addedCart && addedText ) {
-                $("#" + id + ' .wpte-product-wishlist-icon').html(addedCart);
-                $("#" + id + ' .wpte-product-wishlist-text').html(addedText);
+                $("#" + id + ' .wpte-product-wishlist-icon').empty().append(wpteIcon(addedCart));
+                $("#" + id + ' .wpte-product-wishlist-text').text(String(addedText || ''));
             } else {
                 if ( addedCart ) {
-                    $("#" + id + ' .wpte-product-wishlist-icon').html(addedCart);
+                    $("#" + id + ' .wpte-product-wishlist-icon').empty().append(wpteIcon(addedCart));
                 }
                 if ( addedText ) {
-                    $("#" + id + ' .wpte-product-wishlist-text').html(addedText);
+                    $("#" + id + ' .wpte-product-wishlist-text').text(String(addedText || ''));
                 }
             }
         })
@@ -109,20 +118,20 @@
     $('.tinvwl_add_to_wishlist_button').each(function(){
 
         var This = this,
-            addedCart = (typeof( $(This).attr('addedicon')) != "undefined" && $(This).attr('addedicon') !== null) ? `<i class="${$(This).attr('addedicon')}"></i>` : '',
+            addedCart = (typeof( $(This).attr('addedicon')) != "undefined" && $(This).attr('addedicon') !== null) ? $(This).attr('addedicon') : '',
             addedText = (typeof( $(This).attr('addedtext')) != "undefined" && $(This).attr('addedtext') !== null) ? $(This).attr('addedtext') : '',
             id = $(This).attr('id');
 
         if ( $("#" + id).hasClass('tinvwl-product-in-list') ) {
             if ( addedCart && addedText ) {
-                $("#" + id + ' .wpte-product-wishlist-icon').html(addedCart);
-                $("#" + id + ' .wpte-product-wishlist-text').html(addedText);
+                $("#" + id + ' .wpte-product-wishlist-icon').empty().append(wpteIcon(addedCart));
+                $("#" + id + ' .wpte-product-wishlist-text').text(String(addedText || ''));
             } else {
                 if ( addedCart ) {
-                    $("#" + id + ' .wpte-product-wishlist-icon').html(addedCart);
+                    $("#" + id + ' .wpte-product-wishlist-icon').empty().append(wpteIcon(addedCart));
                 }
                 if ( addedText ) {
-                    $("#" + id + ' .wpte-product-wishlist-text').html(addedText);
+                    $("#" + id + ' .wpte-product-wishlist-text').text(String(addedText || ''));
                 }
             }
         }
@@ -147,11 +156,11 @@
                 external_icon = $(".wpte-product-add-cart-icon").attr('external_icon'),
                 variable_icon = $(".wpte-product-add-cart-icon").attr('variable_icon');
 
-            $(".wpte-product-add-cart-icon .ajax_add_to_cart").html(`<i class='${cart_icon}'></i>`);
-            $(".wpte-product-add-cart-icon .product_type_simple").html(`<i class='${cart_icon}'></i>`);
-            $(".wpte-product-add-cart-icon .product_type_grouped").html(`<i class='${groupde_icon}'></i>`);
-            $(".wpte-product-add-cart-icon .product_type_external").html(`<i class='${external_icon}'></i>`);
-            $(".wpte-product-add-cart-icon .product_type_variable").html(`<i class='${variable_icon}'></i>`);
+            $(".wpte-product-add-cart-icon .ajax_add_to_cart").empty().append(wpteIcon(cart_icon));
+            $(".wpte-product-add-cart-icon .product_type_simple").empty().append(wpteIcon(cart_icon));
+            $(".wpte-product-add-cart-icon .product_type_grouped").empty().append(wpteIcon(groupde_icon));
+            $(".wpte-product-add-cart-icon .product_type_external").empty().append(wpteIcon(external_icon));
+            $(".wpte-product-add-cart-icon .product_type_variable").empty().append(wpteIcon(variable_icon));
         
         } else if ( $('.wpte-product-add-cart-text').hasClass('wpte-cart-text') ) {
 
@@ -160,11 +169,11 @@
                 external_text = $('.wpte-product-add-cart-text').attr('external_text'),
                 variable_text = $('.wpte-product-add-cart-text').attr('variable_text');
 
-            $(".wpte-product-add-cart-text .ajax_add_to_cart").html(`${cart_text}`);
-            $(".wpte-product-add-cart-text .product_type_simple").html(`${cart_text}`);
-            $(".wpte-product-add-cart-text .product_type_grouped").html(`${groupde_text}`);
-            $(".wpte-product-add-cart-text .product_type_external").html(`${external_text}`);
-            $(".wpte-product-add-cart-text .product_type_variable").html(`${variable_text}`);
+            $(".wpte-product-add-cart-text .ajax_add_to_cart").text(String(cart_text || ''));
+            $(".wpte-product-add-cart-text .product_type_simple").text(String(cart_text || ''));
+            $(".wpte-product-add-cart-text .product_type_grouped").text(String(groupde_text || ''));
+            $(".wpte-product-add-cart-text .product_type_external").text(String(external_text || ''));
+            $(".wpte-product-add-cart-text .product_type_variable").text(String(variable_text || ''));
 
         } else {
 
@@ -178,11 +187,11 @@
                 external_text = $(".wpte-product-add-cart-icon-text").attr('external_text'),
                 variable_text = $(".wpte-product-add-cart-icon-text").attr('variable_text');
 
-            $(".wpte-product-add-cart-icon-text .ajax_add_to_cart").html(`<i class='${cart_icon}'></i><span class='wpte-cart-text'>${cart_text}</span>`);
-            $(".wpte-product-add-cart-icon-text .product_type_simple").html(`<i class='${cart_icon}'></i><span class='wpte-cart-text'>${cart_text}</span>`);
-            $(".wpte-product-add-cart-icon-text .product_type_grouped").html(`<i class='${groupde_icon}'></i><span class='wpte-groupde-text'>${groupde_text}</span>`);
-            $(".wpte-product-add-cart-icon-text .product_type_external").html(`<i class='${external_icon}'></i><span class='wpte-external-text'>${external_text}</span>`);
-            $(".wpte-product-add-cart-icon-text .product_type_variable").html(`<i class='${variable_icon}'></i><span class='wpte-variable-text'>${variable_text}</span>`);
+            $(".wpte-product-add-cart-icon-text .ajax_add_to_cart").empty().append(wpteIcon(cart_icon), wpteText('wpte-cart-text', cart_text));
+            $(".wpte-product-add-cart-icon-text .product_type_simple").empty().append(wpteIcon(cart_icon), wpteText('wpte-cart-text', cart_text));
+            $(".wpte-product-add-cart-icon-text .product_type_grouped").empty().append(wpteIcon(groupde_icon), wpteText('wpte-groupde-text', groupde_text));
+            $(".wpte-product-add-cart-icon-text .product_type_external").empty().append(wpteIcon(external_icon), wpteText('wpte-external-text', external_text));
+            $(".wpte-product-add-cart-icon-text .product_type_variable").empty().append(wpteIcon(variable_icon), wpteText('wpte-variable-text', variable_text));
         }
         
     }

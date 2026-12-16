@@ -33,7 +33,7 @@ class Layout5 extends Layout {
 		$this->start_controls_section(
 			'wpte_product_layout_settings',
 			[
-				'label'   => 'Layouts',
+				'label'   => __( 'Layouts', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -44,7 +44,7 @@ class Layout5 extends Layout {
 			'status',
 			$this->style,
 			[
-				'label' => 'All Premium',
+				'label' => __( 'All Premium', 'product-layouts' ),
 				'type'  => Controls::HIDDEN,
 				'value' => 'p',
 			]
@@ -54,7 +54,7 @@ class Layout5 extends Layout {
 			'wpte_product_layout_effect_heading',
 			$this->style,
 			[
-				'label'     => 'Effects',
+				'label'     => __( 'Effects', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -70,16 +70,16 @@ class Layout5 extends Layout {
 				// 'multiple' => true,
 				'default' => 'open-horizontal',
 				'options' => [
-					'in'        => 'Bounce In',
-					'in-up'     => 'Bounce In Up',
-					'in-down'   => 'Bounce In Down',
-					'in-left'   => 'Bounce In Left',
-					'in-right'  => 'Bounce In Right',
-					'out'       => 'Bounce Out',
-					'out-up'    => 'Bounce Out Up',
-					'out-down'  => 'Bounce Out Down',
-					'out-left'  => 'Bounce Out Left',
-					'out-right' => 'Bounce Out Right',
+					'in'        => __( 'Bounce In', 'product-layouts' ),
+					'in-up'     => __( 'Bounce In Up', 'product-layouts' ),
+					'in-down'   => __( 'Bounce In Down', 'product-layouts' ),
+					'in-left'   => __( 'Bounce In Left', 'product-layouts' ),
+					'in-right'  => __( 'Bounce In Right', 'product-layouts' ),
+					'out'       => __( 'Bounce Out', 'product-layouts' ),
+					'out-up'    => __( 'Bounce Out Up', 'product-layouts' ),
+					'out-down'  => __( 'Bounce Out Down', 'product-layouts' ),
+					'out-left'  => __( 'Bounce Out Left', 'product-layouts' ),
+					'out-right' => __( 'Bounce Out Right', 'product-layouts' ),
 				],
 			]
 		);
@@ -116,7 +116,7 @@ class Layout5 extends Layout {
 		$this->start_controls_section(
 			'wpte-product-caption-style-body',
 			[
-				'label'   => 'Product Body',
+				'label'   => __( 'Product Body', 'product-layouts' ),
 				'showing' => true,
 			]
 		);

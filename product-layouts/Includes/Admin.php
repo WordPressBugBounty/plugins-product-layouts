@@ -23,5 +23,6 @@ class Admin {
 		new Admin\Notice();
 		new Admin\Pages\Account();
 		new Admin\Pages\Affiliation();
+		new Admin\License_Dialog();
 	}
 }

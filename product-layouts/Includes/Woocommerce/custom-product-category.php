@@ -33,16 +33,16 @@ get_header( 'shop' );
 	if ( $current_category && ! is_wp_error( $current_category ) ) {
 		$wpte_pl_settings = get_option( 'wpte_pl_settings' ) ? get_option( 'wpte_pl_settings' ) : [];
 
-		$filter_id = isset( $wpte_pl_settings['wpte-settings-filter-select'] ) && $wpte_pl_settings['wpte-settings-filter-select'] ? $wpte_pl_settings['wpte-settings-filter-select'] : '';
-		$layout_id = isset( $wpte_pl_settings['wpte-settings-category-select'] ) && $wpte_pl_settings['wpte-settings-category-select'] ? $wpte_pl_settings['wpte-settings-category-select'] : '';
+		$filter_id = isset( $wpte_pl_settings['wpte-settings-filter-select'] ) && $wpte_pl_settings['wpte-settings-filter-select'] ? absint( $wpte_pl_settings['wpte-settings-filter-select'] ) : '';
+		$layout_id = isset( $wpte_pl_settings['wpte-settings-category-select'] ) && $wpte_pl_settings['wpte-settings-category-select'] ? absint( $wpte_pl_settings['wpte-settings-category-select'] ) : '';
 
-		$cat_id = $current_category->term_id;
+		$wpte_cat_id = (int) $current_category->term_id;
 
 		echo "<div class='wpte-pl-cat-page-filter'>";
-			echo do_shortcode( "[wpte_product_layout catid=$cat_id id=$filter_id]" );
+			echo do_shortcode( "[wpte_product_layout catid=$wpte_cat_id id=$filter_id]" );
 		echo '</div>';
 		echo "<div class='wpte-pl-cat-page-layout'>";
-			echo do_shortcode( "[wpte_product_layout catid=$cat_id id=$layout_id]" );
+			echo do_shortcode( "[wpte_product_layout catid=$wpte_cat_id id=$layout_id]" );
 		echo '</div>';
 	} else {
 		echo 'No category selected.';

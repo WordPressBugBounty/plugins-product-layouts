@@ -143,12 +143,7 @@ class Layout2 extends Public_Render {
 					if ( $show_description ) : ?>
 							<div class="wpte-general-layout-description-area">
 								<?php
-								$product_excerpts = '';
-								if ( $product->get_short_description() ) {
-									$product_excerpts = wpte_single_product_summary( $product->get_short_description(), $product_excerpt );
-								} else {
-									$product_excerpts = wpte_single_product_summary( $product->get_description(), $product_excerpt );
-								}
+								$product_excerpts = wpte_product_summary( $product, $product_excerpt );
 								echo wp_kses( $product_excerpts, wpte_plugins_allowedtags() );
 								?>
 							</div>

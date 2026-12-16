@@ -33,7 +33,7 @@ class Layout6 extends Layout {
 		$this->start_controls_section(
 			'wpte_product_layout_settings',
 			[
-				'label'   => 'Layouts',
+				'label'   => __( 'Layouts', 'product-layouts' ),
 				'showing' => true,
 			]
 		);
@@ -44,7 +44,7 @@ class Layout6 extends Layout {
 			'status',
 			$this->style,
 			[
-				'label' => 'All Premium',
+				'label' => __( 'All Premium', 'product-layouts' ),
 				'type'  => Controls::HIDDEN,
 				'value' => 'p',
 			]
@@ -54,7 +54,7 @@ class Layout6 extends Layout {
 			'wpte_product_layout_effect_heading',
 			$this->style,
 			[
-				'label'     => 'Effects',
+				'label'     => __( 'Effects', 'product-layouts' ),
 				'type'      => Controls::HEADING,
 				'css'       => 'padding-top:10px; padding-bottom:10px',
 				'separator' => 'before',
@@ -70,14 +70,14 @@ class Layout6 extends Layout {
 				// 'multiple' => true,
 				'default' => 'horizontal',
 				'options' => [
-					'up'           => 'Circle Up',
-					'down'         => 'Circle Down',
-					'left'         => 'Circle Left',
-					'right'        => 'Circle Right',
-					'top-left'     => 'Circle Top Left',
-					'top-right'    => 'Circle Top Right',
-					'bottom-left'  => 'Circle Bottom Left',
-					'bottom-right' => 'Circle Bottom Right',
+					'up'           => __( 'Circle Up', 'product-layouts' ),
+					'down'         => __( 'Circle Down', 'product-layouts' ),
+					'left'         => __( 'Circle Left', 'product-layouts' ),
+					'right'        => __( 'Circle Right', 'product-layouts' ),
+					'top-left'     => __( 'Circle Top Left', 'product-layouts' ),
+					'top-right'    => __( 'Circle Top Right', 'product-layouts' ),
+					'bottom-left'  => __( 'Circle Bottom Left', 'product-layouts' ),
+					'bottom-right' => __( 'Circle Bottom Right', 'product-layouts' ),
 				],
 			]
 		);

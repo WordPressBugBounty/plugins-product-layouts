@@ -659,7 +659,8 @@ function name_converter( $data ) {
 	$data = str_replace( '_', ' ', $data );
 	$data = str_replace( '-', ' ', $data );
 	$data = str_replace( '+', ' ', $data );
-	$data = ucwords( $data );
+	$data  = ucwords( $data );
+	$_data = $data;
 	switch ( $data ) {
 		case 'General Layouts':
 			$_data = __( 'General Layouts', 'product-layouts' );
@@ -878,6 +879,60 @@ function wpte_get_product_price( $product ) {
             return wc_price( $regular_price );
         }
     }
+}
+
+/**
+ * Product ids saved in the visitor's compare cookie, as a list of whole numbers.
+ *
+ * The cookie is written by the browser, so anything that is not a JSON list of
+ * numbers (a damaged or hand-made cookie) counts as an empty list instead of
+ * stopping the page with a fatal error.
+ *
+ * @since 1.4.7
+ * @return int[]
+ */
+function wpte_compare_cookie_ids() {
+	if ( ! isset( $_COOKIE['wpte_product_compare_id'] ) || ! is_string( $_COOKIE['wpte_product_compare_id'] ) ) {
+		return [];
+	}
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded below; every entry is cast to a whole number.
+	$ids = json_decode( wp_unslash( $_COOKIE['wpte_product_compare_id'] ), true );
+	if ( ! is_array( $ids ) ) {
+		return [];
+	}
+	$ids = array_map( 'absint', array_filter( $ids, 'is_scalar' ) );
+	return array_values( array_unique( array_filter( $ids ) ) );
+}
+
+/**
+ * Keeps only the characters an icon class name can hold (letters, numbers,
+ * spaces, dashes and underscores), for values printed into attributes that
+ * the layout scripts read back and turn into HTML.
+ *
+ * @since 1.4.7
+ * @param mixed $icon_class Icon class names, e.g. "wpte-icon icon-cart-1".
+ * @return string
+ */
+function wpte_sanitize_icon_class( $icon_class ) {
+	return is_scalar( $icon_class ) ? trim( preg_replace( '/[^A-Za-z0-9_ \-]/', '', (string) $icon_class ) ) : '';
+}
+
+/**
+ * The short text a layout shows under a product: the short description, else the
+ * first words of the full description. Nothing for a password-protected product
+ * whose password the visitor has not entered, the same as the product page.
+ *
+ * @since 1.4.7
+ * @param WC_Product $product   The product.
+ * @param int        $max_words Number of words, see wpte_single_product_summary().
+ * @return string Plain text.
+ */
+function wpte_product_summary( $product, $max_words = 5 ) {
+	if ( ! $product instanceof WC_Product || post_password_required( $product->get_id() ) ) {
+		return '';
+	}
+	$content = $product->get_short_description() ? $product->get_short_description() : $product->get_description();
+	return wpte_single_product_summary( $content, $max_words );
 }
 
 /**

@@ -4,7 +4,7 @@
  * Plugin Name:       Product Layouts for Woocommerce
  * Plugin URI:        https://oxilab.dev
  * Description:       This is woocommerce product layout plugin. you can design product using this plugin for your woocommerce store.
- * Version:           1.4.6
+ * Version:           1.4.7
  * Author:            Oxilab
  * Author URI:        https://oxilab.dev
  * Text Domain:       product-layouts
@@ -27,6 +27,25 @@ if (function_exists('wpl_fs')) {
 	 */
 	require_once __DIR__ . '/vendor/autoload.php';
 
+	/*
+	 * The Freemius SDK comes in through Composer's "files" autoload above.
+	 * Composer skips a file whose id another plugin's autoloader registered
+	 * first (the id is the same in every plugin that installs
+	 * freemius/wordpress-sdk), so when another plugin ships the SDK through
+	 * Composer too, this plugin's copy is never read. Usually that other copy
+	 * defines the SDK functions; when it does not (a prefixed or stripped copy,
+	 * or an unrelated class named Freemius), activation died with "Call to
+	 * undefined function fs_dynamic_init()" (Flipbox customer report,
+	 * 2026-12-08). Load the SDK directly in that case: start.php is written to
+	 * be included by every Freemius plugin and returns at once when the SDK is
+	 * already loaded.
+	 *
+	 * @since 1.4.7
+	 */
+	if ( ! function_exists( 'fs_dynamic_init' ) && file_exists( __DIR__ . '/vendor/freemius/wordpress-sdk/start.php' ) ) {
+		require_once __DIR__ . '/vendor/freemius/wordpress-sdk/start.php';
+	}
+
 	if (! function_exists('wpl_fs')) {
 		// Create a helper function for easy SDK access.
 		function wpl_fs()
@@ -45,6 +64,9 @@ if (function_exists('wpl_fs')) {
 						'has_addons'          => false,
 						'has_paid_plans'      => true,
 						'has_affiliation'     => 'selected',
+						'bundle_id'                      => '45723',
+						'bundle_public_key'              => 'pk_2c3ce0376c1dbe9ce908ac38f52ca',
+						'bundle_license_auto_activation' => true,
 						'menu'                => [
 							'slug'       => 'product-layouts',
 							'first-path' => 'admin.php?page=product-layouts-getting-started',
@@ -81,7 +103,7 @@ if (function_exists('wpl_fs')) {
 			/**
 			 * Plugin Version
 			 */
-			const VERSION = '1.4.6';
+			const VERSION = '1.4.7';
 
 			/**
 			 * Php Version

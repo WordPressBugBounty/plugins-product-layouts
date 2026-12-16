@@ -284,9 +284,9 @@ class PreviewFrame
 			<?php
 			echo '<div id="wpte-isolated-content">';
 			// Render the layout
-			$class_name = '\\WPTE_PRODUCT_LAYOUT\\Layouts\\' . ucfirst($style_name[0]) . '\\Frontend\\Layout' . $style_name[1];
+			$class_name = isset( $style_name[1] ) ? '\\WPTE_PRODUCT_LAYOUT\\Layouts\\' . ucfirst( $style_name[0] ) . '\\Frontend\\Layout' . $style_name[1] : '';
 
-			if (class_exists($class_name)) {
+			if ( $class_name && class_exists( $class_name ) ) {
 				new $class_name($this->dbdata, 'admin');
 			} else {
 				echo '<p>' . esc_html__('Layout class not found', 'product-layouts') . '</p>';
